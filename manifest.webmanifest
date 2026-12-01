@@ -1,0 +1,17 @@
+{
+  "name": "MaliTrack Wakala",
+  "short_name": "MaliTrack",
+  "description": "Hesabu za wakala wa miamala ya simu: float, cash, madeni, miamala na ripoti.",
+  "lang": "sw",
+  "start_url": "./#dash",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f6b5c",
+  "theme_color": "#0f6b5c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

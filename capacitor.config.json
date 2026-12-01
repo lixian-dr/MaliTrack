@@ -1,0 +1,6 @@
+{
+  "appId": "tz.malitrack.wakala",
+  "appName": "MaliTrack Wakala",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0f6b5c" }
+}

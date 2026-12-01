@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MaliTrack Wakala</title>
+<meta name="theme-color" content="#0f6b5c">
+<meta name="description" content="MaliTrack — mfumo wa hesabu za wakala wa miamala ya simu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -196,6 +203,8 @@ confClear:['Hii itafuta hesabu, madeni, miamala na kazi zote. Haiwezi kurudishwa
 loading:['Inapakia data…','Loading data…'],slow:['Data bado haijafika — huenda mtandao uko chini.','Data has not arrived yet — the connection may be down.'],
 saveErr:['Imeshindwa kuhifadhi','Could not save'],sampleNote:['Data ya mfano imepakiwa — unaweza kuifuta kwenye Wasifu Wangu.','Sample data loaded — delete it from My profile.'],
 need:['Jaza jina na kiasi.','Fill in name and amount.'],
+install:['Sakinisha MaliTrack kama app kwenye simu hii — inafanya kazi hata bila intaneti.','Install MaliTrack as an app on this phone — it works offline too.'],installBtn:['Sakinisha app','Install app'],
+upd:['Toleo jipya la MaliTrack lipo.','A new version of MaliTrack is available.'],updBtn:['Sasisha sasa','Update now'],
 nav_report:['Ripoti','Reports'],repTitle:['Ripoti','Reports'],pToday:['Leo','Today'],pYday:['Jana','Yesterday'],pWeek:['Siku 7','Last 7 days'],pMonth:['Mwezi huu','This month'],pLMonth:['Mwezi uliopita','Last month'],
 fromD:['Kuanzia','From'],toD:['Hadi','To'],repFor:['Ripoti ya','Report for'],genAt:['Imetolewa','Generated'],endCap:['Mtaji wa mwisho','Closing capital'],growthP:['Ukuaji wa mtaji (kipindi)','Capital growth (period)'],
 closingsH:['Hesabu zilizofungwa','Closings'],txByType:['Miamala kwa aina','Transactions by type'],floatByNet:['Float kwa mtandao','Float by network'],openDebtsH:['Madeni yaliyo wazi','Open debts'],totalR:['Jumla','Total'],
@@ -310,6 +319,8 @@ function vDash(){
   return `<div class="vh"><div><h1>${t('hello')}, ${esc(m.owner)}</h1><span class="mute">${fd(td)}</span></div><button class="btn pri" data-act="go" data-to="tx">${t('newTx')}</button></div>
   ${S.closings[td]?'':`<div class="alert"><span>${t('notClosed')}</span><button class="btn sm pri" data-act="go" data-to="close" data-date="${td}">${t('startClose')}</button></div>`}
   ${lowN.length?`<div class="alert"><span>${t('lowF')}: <b>${esc(lowN.join(', '))}</b></span><button class="btn sm" data-act="go" data-to="tx">${t('newTx')}</button></div>`:''}
+  ${bip?`<div class="alert"><span>${t('install')}</span><button class="btn sm pri" data-act="install">${t('installBtn')}</button></div>`:''}
+  ${swWait?`<div class="alert"><span>${t('upd')}</span><button class="btn sm pri" data-act="swUpd">${t('updBtn')}</button></div>`:''}
   ${needBk()?`<div class="alert"><span>${t('bkRemind')}</span><button class="btn sm pri" data-act="backup">${t('backup')}</button></div>`:''}
   ${neg.length?`<div class="alert"><span class="neg">${t('negWarn')}: ${esc(neg.join(', '))}</span><button class="btn sm" data-act="go" data-to="bal">${t('nav_bal')}</button></div>`:''}
   <div class="cards">${card(t('cap'),last?fm(capOf(last)):'—',last?t('until')+' '+fd(last.date):'','var(--fill)')}
@@ -535,16 +546,21 @@ function vReport(){
   return `<div class="vh noprint"><h1>${t('repTitle')}</h1></div>
   <div class="panel noprint"><div class="tabs">${P.map(p=>`<button data-act="repPreset" data-id="${p[0]}">${t(p[1])}</button>`).join('')}</div>
   <div class="fg"><label class="f">${t('fromD')}<input type="date" id="repA" value="${esc(repA)}" max="${today()}"></label><label class="f">${t('toD')}<input type="date" id="repB" value="${esc(repB)}" max="${today()}"></label></div>
-  <div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn pri" data-act="repWa">${t('shareWa')}</button><button class="btn" data-act="repShare">${t('share')}</button><button class="btn" data-act="repHtml">${t('dlHtml')}</button><button class="btn" data-act="repCsv">${t('dlCsv')}</button><button class="btn" data-act="repPrint">${t('dlPdf')}</button><button class="btn" data-act="repCopy">${t('copyTxt')}</button></div></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn pri" data-act="repWa">${t('shareWa')}</button><button class="btn" data-act="repShare">${t('share')}</button><button class="btn" data-act="repHtml">${t('dlHtml')}</button><button class="btn" data-act="repCsv">${t('dlCsv')}</button>${CAP?'':`<button class="btn" data-act="repPrint">${t('dlPdf')}</button>`}<button class="btn" data-act="repCopy">${t('copyTxt')}</button></div></div>
   <div class="panel">${repHTML(r)}</div>`;
 }
 /* ---------- files, sharing, backup, PIN ---------- */
-function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-const wa=txt=>{const u='https://wa.me/?text='+encodeURIComponent(txt);if(!window.open(u,'_blank'))location.href=u};
+const CAP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+async function capFile(name,text,msg){const P=Capacitor.Plugins;
+  const r=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
+  try{await P.Share.share({title:name,text:msg||undefined,url:r.uri,dialogTitle:name})}catch(e){}}
+function dl(name,text,type){if(CAP){capFile(name,text).catch(()=>toast(t('saveErr')));return}const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const wa=txt=>{const u='https://wa.me/?text='+encodeURIComponent(txt);if(CAP||!window.open(u,'_blank'))location.href=u};
 function copyText(txt){const ok=()=>toast(t('copied'));const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb()}
 async function shareRep(r){
   const txt=repText(r);
+  if(CAP){try{await capFile(repName(r)+'.html',repDoc(r),txt)}catch(e){copyText(txt)}return}
   try{const f=new File([repDoc(r)],repName(r)+'.html',{type:'text/html'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:repName(r),text:txt});return}
     if(navigator.share){await navigator.share({title:repName(r),text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -590,7 +606,7 @@ const NAV=[['dash','nav_dash'],['summary','nav_summary'],['close','nav_close'],[
 const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'summary'};
 function render(){
   const v=cur(),m=meta();document.documentElement.lang=lang;
-  $('side').innerHTML=NAV.map(n=>n?`<a href="#${n[0]}" class="${n[0]===v?'on':''}">${t(n[1])}</a>`:'<hr>').join('')+(hasPin()?`<a href="#" data-act="lockNow">${t('lockNow')}</a>`:'')+'<div class="ver">MaliTrack v1.2.0</div>';
+  $('side').innerHTML=NAV.map(n=>n?`<a href="#${n[0]}" class="${n[0]===v?'on':''}">${t(n[1])}</a>`:'<hr>').join('')+(hasPin()?`<a href="#" data-act="lockNow">${t('lockNow')}</a>`:'')+'<div class="ver">MaliTrack v1.3.0</div>';
   $('hBiz').textContent=m.biz;$('hName').textContent=m.owner;$('hRole').textContent=m.role;
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   $('view').innerHTML=(note?`<div class="note">${esc(note)}</div>`:'')+(mode==='loading'?`<div class="panel empty mute">${t('loading')}</div>`:VIEWS[v]());
@@ -649,6 +665,8 @@ document.addEventListener('click',e=>{
   case'delDebt':confirmBox(t('confDel'),()=>{del('debts',id);toast(t('deleted'))});break;
   case'waClose':{const c=S.closings[id];if(c)wa(closeText(c));break}
   case'backup':backup();break;
+  case'install':if(bip){bip.prompt();bip.userChoice.finally(()=>{bip=null;render()})}break;
+  case'swUpd':if(swWait){swWait.postMessage('skip');swWait=null}break;
   case'lockNow':lockApp();break;
   case'rmPin':confirmBox(t('rmPin')+'?',()=>{try{localStorage.removeItem('mt_pin')}catch(_){}toast(t('pinRm'));render()});break;
   case'repPreset':{const d=new Date(),y=d.getFullYear(),mo=d.getMonth();
@@ -704,6 +722,17 @@ document.addEventListener('change',e=>{
   if(el.id==='histMonth'){histMonth=el.value;render()}
   if(el.dataset.net){const m=clone(meta()),n=m.nets.find(x=>x.id===el.dataset.net);if(n&&el.value.trim()&&n.name!==el.value.trim()){n.name=el.value.trim();put('biz','meta',m);toast(t('saved'))}}
 });
+let bip=null,swWait=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;render()});
+addEventListener('appinstalled',()=>{bip=null;render()});
+if('serviceWorker' in navigator&&!CAP&&location.protocol==='https:'){
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const watch=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){swWait=w;render()}})};
+    if(reg.waiting&&navigator.serviceWorker.controller){swWait=reg.waiting;render()}
+    reg.addEventListener('updatefound',()=>watch(reg.installing));
+  }).catch(()=>{});
+}
 if(hasPin())lockApp();
 boot();
 }
