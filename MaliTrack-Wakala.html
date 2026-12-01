@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MaliTrack Wakala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy cash book for a Tanzanian mobile-money agent (wakala)
+   IDEA: the agent's daily daftari — balances counted, compared to yesterday, gaps flagged
+   PICTURE: capital cards + float-per-network bars + capital trend table
+   COLOUR and TYPE: deep teal brand, mango-yellow mark, red for shortages; Inter
+   LAYOUT: sticky top bar, left menu (drawer on phone), cards, two panels, table */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5f4,#0d1412);--card:light-dark(#fff,#151f1c);--ink:light-dark(#13201b,#e6eeeb);--mute:light-dark(#5d6c66,#94a59e);
+--line:light-dark(#e2e8e5,#25332e);--track:light-dark(#e5ebe8,#22302b);--fill:#0f6b5c;--brand:light-dark(#0f6b5c,#5fd0b5);
+--top:light-dark(#0f6b5c,#0a3a32);--yel:#f5b301;--green:light-dark(#1b8f4c,#4cc77f);--red:light-dark(#cf3434,#ff7676);
+--amber:#e6a118;--orange:#de7a14;--soft:light-dark(#e4f2ee,#173a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:17px;margin:0 0 10px}
+.top{position:sticky;top:0;z-index:40;height:56px;background:var(--top);color:#fff;display:flex;align-items:center;gap:10px;padding:0 max(14px,2vw)}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--yel);color:#3a2900;font-weight:800;display:grid;place-items:center;flex:none}
+.brandname{font-weight:700;font-size:18px;margin-right:auto;white-space:nowrap}
+.menu{display:none;width:44px;height:44px;border:0;background:transparent;color:#fff;border-radius:10px;cursor:pointer;place-items:center}
+.chip{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.lang{display:flex;gap:2px}
+.lang button{min-height:32px;min-width:38px;border:0;border-radius:7px;background:transparent;color:#d7ece7;font:600 13px Inter,sans-serif;cursor:pointer}
+.lang button.on{background:rgb(255 255 255/.18);color:#fff}
+.who{line-height:1.1;text-align:right;font-size:14px}.who small{display:block;font-size:12px;opacity:.8}
+.wrap{display:grid;grid-template-columns:236px minmax(0,1fr)}
+.side{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;display:flex;flex-direction:column}
+.side a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.25}
+.side a:hover{background:var(--soft)}
+.side a.on{background:var(--fill);color:#fff;font-weight:600}
+.side hr{border:0;border-top:1px solid var(--line);margin:10px 4px}
+.side .ver{margin-top:auto;padding:12px;font-size:13px;color:var(--mute)}
+.scrim{display:none}
+main{padding:clamp(14px,2.5vw,28px);max-width:1240px;width:100%}
+.vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--fill));border-radius:12px;padding:14px 16px}
+.card .k{font-size:13px;color:var(--mute);font-weight:500}
+.card .v{font-size:clamp(19px,2vw,23px);font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.card .s{font-size:13px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.two>.panel{margin-bottom:0}.two{margin-bottom:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row>b,.n{white-space:nowrap;flex:none}
+.fl{padding:9px 0;border-bottom:1px solid var(--line)}
+.fl .row{padding:0;border:0}
+.bar{height:7px;background:var(--track);border-radius:5px;overflow:hidden;margin-top:6px;max-width:220px}
+.bar i{display:block;height:100%;background:var(--fill);border-radius:5px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12.5px;color:var(--mute);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-weight:600;background:var(--bg)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right}th.n{text-align:right}
+.tb{height:7px;background:var(--fill);border-radius:5px;min-width:4px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1.1 Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--fill);border-color:var(--fill);color:#fff}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.danger{color:var(--red)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:70px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+label.f{display:grid;gap:5px;font-size:14px;color:var(--mute);font-weight:500}
+.closeg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.res{position:sticky;top:76px}
+.big{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.alert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:light-dark(#fff6e0,#33290f);border:1px solid light-dark(#f3d58a,#5c4a17);padding:12px 14px;border-radius:12px;margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:38px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--fill);color:#fff;border-color:var(--fill)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--brand);white-space:nowrap}
+.badge.r{background:light-dark(#fde8e8,#3d1b1b);color:var(--red)}.badge.a{background:light-dark(#fff2d6,#3a2d0e);color:light-dark(#9a6500,#f2c25a)}
+.posg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.prod{text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;min-height:88px;display:grid;gap:2px}
+.prod:hover{border-color:var(--brand)}.prod[disabled]{opacity:.45;cursor:not-allowed}
+.prod b{font-size:15px;line-height:1.25}.prod span{font-size:13px;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.check input{width:22px;height:22px;min-height:0;flex:none}
+.check .done{text-decoration:line-through;color:var(--mute)}
+.empty{text-align:center;padding:36px 16px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;z-index:60;padding:16px}
+.modal.on{display:grid}
+.box{background:var(--card);border-radius:14px;max-width:540px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.note{background:var(--soft);color:var(--brand);padding:8px 12px;border-radius:10px;font-size:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:3px solid var(--fill);padding-bottom:10px;margin-bottom:14px}
+.rt1{font-size:22px;font-weight:800;color:var(--brand)}h3{font-size:16px;margin:20px 0 6px}tfoot td{border-top:2px solid var(--ink)}
+.lock{position:fixed;inset:0;background:var(--top);display:none;place-items:center;z-index:100;padding:16px}.lock.on{display:grid}
+.lockbox{background:var(--card);padding:26px;border-radius:16px;width:min(340px,100%);display:grid;gap:12px;justify-items:center;text-align:center}
+.lockbox input{text-align:center;font-size:24px;letter-spacing:.3em}
+@media print{.top,.side,.scrim,.noprint,.toast,.modal,.lock{display:none!important}.wrap{display:block}main{padding:0;max-width:none}body{background:#fff;color:#000}.panel{border:0;padding:0}.scroll{overflow:visible}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:900px){
+.wrap{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;left:0;top:56px;bottom:0;height:auto;width:270px;transform:translateX(-102%);transition:transform .2s;z-index:35}
+body.nav-open .side{transform:none;box-shadow:4px 0 24px rgb(0 0 0/.15)}
+body.nav-open .scrim{display:block;position:fixed;inset:56px 0 0;background:rgb(0 0 0/.35);z-index:30}
+.menu{display:inline-grid}
+.two,.closeg,.posg{grid-template-columns:minmax(0,1fr)}
+.res{position:static}}
+@media(max-width:600px){
+.who,.chip{display:none}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card .v{font-size:18px}
+.hn{display:none}
+table{font-size:13.5px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12.5px}
+.stack td:empty{display:none}.stack .acts{justify-content:flex-start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <button class="menu" data-act="menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="logo">M</div><div class="brandname">MaliTrack</div>
+  <span class="chip" id="hBiz"></span>
+  <div class="lang"><button data-act="lang" data-l="en">EN</button><button data-act="lang" data-l="sw">SW</button></div>
+  <div class="who"><span id="hName"></span><small id="hRole"></small></div>
+</header>
+<div class="wrap">
+  <nav class="side" id="side"></nav>
+  <div class="scrim" data-act="menu"></div>
+  <main id="view"></main>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="lock" id="lock"><form id="lockForm" class="lockbox"><div class="logo" style="width:48px;height:48px;font-size:24px">M</div><h2 style="margin:0">MaliTrack</h2><p id="lockMsg" class="mute" style="margin:0"></p><input id="lockPin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN"><button class="btn pri" id="lockBtn" style="width:100%"></button></form></div>
+<script>
+{
+const L={
+nav_dash:['Dashibodi','Dashboard'],nav_summary:['Muhtasari wa Wakala','Agent summary'],nav_close:['Funga Hesabu (Kila Siku)','Daily closing'],
+nav_debts:['Daftari la Madeni','Debt ledger'],nav_history:['Historia ya Hesabu','Closing history'],nav_pos:['Mauzo Mapya (POS)','New sale (POS)'],
+nav_products:['Bidhaa','Products'],nav_stock:['Stoo','Stock'],nav_sales:['Mauzo','Sales'],nav_tasks:['Kazi Zangu','My tasks'],nav_me:['Wasifu Wangu','My profile'],
+cap:['Mtaji','Capital'],float:['Jumla ya float','Total float'],cash:['Cash ofisini','Cash in office'],owedMe:['Ninawadai','Owed to me'],iOwe:['Ninadaiwa','I owe'],
+lastDiff:['Tofauti ya hesabu ya mwisho','Last closing difference'],until:['hadi','as of'],nets:['mitandao','networks'],
+short:['Upungufu (fedha zimepungua)','Shortage (money missing)'],over:['Ziada (fedha zimezidi)','Surplus (extra money)'],even:['Hesabu iko sawa','Books balance'],
+sumTitle:['Muhtasari wa Wakala','Agent summary'],editToday:['Hariri hesabu ya leo','Edit today’s closing'],floatBy:['Float kwa kila mtandao / benki','Float by network / bank'],
+month:['Mwezi huu','This month'],mClosed:['Hesabu zilizofungwa','Closings done'],mComm:['Kamisheni iliyopokelewa','Commission received'],mExp:['Matumizi','Expenses'],
+mNet:['Kamisheni halisi (baada ya matumizi)','Net commission (after expenses)'],mDiff:['Jumla ya tofauti','Total difference'],mGrowth:['Ukuaji wa mtaji tangu','Capital growth since'],
+trend:['Mwenendo wa mtaji (hesabu 14 za mwisho)','Capital trend (last 14 closings)'],seeAll:['Angalia zote','See all'],date:['Tarehe','Date'],change:['Mabadiliko','Change'],
+diff:['Tofauti','Difference'],view:['Angalia','View'],edit:['Hariri','Edit'],del:['Futa','Delete'],cancel:['Ghairi','Cancel'],ok:['Ndiyo, endelea','Yes, continue'],close:['Funga','Close'],
+noClose:['Bado hujafunga hesabu yoyote. Anza kwa kufunga hesabu ya leo.','No closings yet. Start by closing today’s books.'],startClose:['Funga hesabu ya leo','Close today'],
+sample:['Pakia data ya mfano','Load sample data'],closeTitle:['Funga Hesabu','Daily closing'],
+closeHint:['Hesabu salio la kila mtandao na cash mwishoni mwa siku. Mfumo unalinganisha na hesabu iliyopita.','Count each network balance and cash at day end. The system compares with the previous closing.'],
+balances:['Salio la float','Float balances'],debtsSec:['Madeni','Debts'],moves:['Mapato, matumizi na mtaji','Income, expenses and capital'],comm:['Kamisheni iliyopokelewa','Commission received'],
+exp:['Matumizi (gharama)','Expenses'],capIn:['Mtaji ulioongezwa','Capital added'],capOut:['Mtaji uliotolewa','Capital withdrawn'],note:['Maelezo','Note'],
+fromDebts:['Imejazwa kutoka Daftari la Madeni — unaweza kubadilisha.','Filled from the debt ledger — you can change it.'],expected:['Mtaji uliotarajiwa','Expected capital'],
+prevCap:['Mtaji wa hesabu iliyopita','Previous capital'],firstClose:['Hii ni hesabu ya kwanza — tofauti zitaanza kuhesabiwa hesabu ijayo.','This is the first closing — differences start from the next one.'],
+save:['Hifadhi hesabu','Save closing'],update:['Sasisha hesabu','Update closing'],saved:['Imehifadhiwa','Saved'],existsNote:['Hesabu ya tarehe hii ipo — unaihariri.','A closing exists for this date — you are editing it.'],
+adj:['Kamisheni − matumizi ± mtaji','Commission − expenses ± capital'],by:['Imefungwa na','Closed by'],
+hello:['Habari','Hello'],notClosed:['Hesabu ya leo bado haijafungwa.','Today’s books are not closed yet.'],salesToday:['Mauzo ya leo','Sales today'],salesN:['mauzo','sales'],
+openDebts:['madeni yaliyo wazi','open debts'],lowStock:['Bidhaa zinazoisha','Low stock'],products:['bidhaa','products'],recentSales:['Mauzo ya leo','Today’s sales'],
+noSales:['Hakuna mauzo bado.','No sales yet.'],openTasks:['Kazi zilizobaki','Open tasks'],noTasks:['Hakuna kazi zilizobaki.','No open tasks.'],
+debtTitle:['Daftari la Madeni','Debt ledger'],addDebt:['Ongeza deni','Add debt'],name:['Jina','Name'],phone:['Simu','Phone'],type:['Aina','Type'],amount:['Kiasi','Amount'],
+paid:['Kilicholipwa','Paid'],bal:['Salio','Balance'],tIn:['Ninamdai (ananidai mimi)','They owe me'],tOut:['Ninadaiwa (namdai yeye)','I owe them'],
+all:['Zote','All'],open:['Wazi','Open'],cleared:['Zimelipwa','Paid off'],pay:['Lipa','Pay'],payTitle:['Rekodi malipo','Record payment'],noDebts:['Hakuna madeni hapa.','No debts here.'],
+histTitle:['Historia ya Hesabu','Closing history'],allMonths:['Miezi yote','All months'],noHist:['Hakuna hesabu bado.','No closings yet.'],
+confDel:['Una uhakika unataka kufuta?','Are you sure you want to delete this?'],deleted:['Imefutwa','Deleted'],
+posTitle:['Mauzo Mapya','New sale'],search:['Tafuta bidhaa…','Search products…'],cart:['Kikapu','Cart'],emptyCart:['Gusa bidhaa kuiweka kwenye kikapu.','Tap a product to add it.'],
+total:['Jumla','Total'],method:['Njia ya malipo','Payment method'],cashM:['Taslimu (cash)','Cash'],received:['Kiasi kilichopokelewa','Amount received'],chg:['Chenji','Change'],
+customer:['Mteja (si lazima)','Customer (optional)'],sell:['Kamilisha mauzo','Complete sale'],sold:['Mauzo yamehifadhiwa','Sale saved'],inStock:['stoo','in stock'],
+noProd:['Hakuna bidhaa. Ongeza bidhaa kwanza.','No products. Add products first.'],
+prodTitle:['Bidhaa','Products'],addProd:['Ongeza bidhaa','Add product'],editProd:['Hariri bidhaa','Edit product'],cat:['Kundi','Category'],cost:['Bei ya kununua','Buying price'],
+price:['Bei ya kuuza','Selling price'],stock:['Stoo','Stock'],min:['Kiwango cha chini','Reorder level'],saveP:['Hifadhi bidhaa','Save product'],
+stockTitle:['Stoo','Stock'],items:['Aina za bidhaa','Product lines'],stockVal:['Thamani ya stoo','Stock value'],status:['Hali','Status'],ok2:['Ipo','OK'],lowS:['Inaisha','Low'],outS:['Imeisha','Out'],
+restock:['Ongeza stoo','Restock'],qtyAdd:['Idadi ya kuongeza','Quantity to add'],
+salesTitle:['Mauzo','Sales'],count:['Idadi','Count'],revenue:['Mapato','Revenue'],profit:['Faida','Profit'],time:['Saa','Time'],itemsC:['Bidhaa','Items'],last7:['Siku 7 zilizopita','Last 7 days'],
+taskTitle:['Kazi Zangu','My tasks'],addTask:['Ongeza kazi','Add task'],task:['Kazi','Task'],due:['Tarehe ya mwisho','Due date'],doneT:['Zilizokamilika','Done'],
+meTitle:['Wasifu Wangu','My profile'],biz:['Jina la biashara','Business name'],owner:['Jina lako','Your name'],role:['Cheo','Role'],saveMe:['Hifadhi wasifu','Save profile'],
+netTitle:['Mitandao na benki','Networks and banks'],addNet:['Ongeza mtandao','Add network'],netName:['Jina la mtandao / benki','Network / bank name'],
+dataTitle:['Data','Data'],modeDb:['Data inahifadhiwa mtandaoni na inaonekana kwa kila uliyemshirikisha ukurasa huu.','Data is saved online and is shared with everyone you share this page with.'],
+modeLocal:['Data inahifadhiwa kwenye kivinjari hiki (kifaa hiki) tu. Pakua nakala mara kwa mara.','Data is saved in this browser (this device) only. Download backups regularly.'],clearAll:['Futa data yote','Delete all data'],
+confSample:['Hii itaongeza data ya mfano (hesabu 2, madeni na miamala ya leo). Endelea?','This adds sample data (2 closings, debts and today’s transactions). Continue?'],
+confClear:['Hii itafuta hesabu, madeni, miamala na kazi zote. Haiwezi kurudishwa.','This deletes all closings, debts, transactions and tasks. It cannot be undone.'],
+loading:['Inapakia data…','Loading data…'],slow:['Data bado haijafika — huenda mtandao uko chini.','Data has not arrived yet — the connection may be down.'],
+saveErr:['Imeshindwa kuhifadhi','Could not save'],sampleNote:['Data ya mfano imepakiwa — unaweza kuifuta kwenye Wasifu Wangu.','Sample data loaded — delete it from My profile.'],
+need:['Jaza jina na kiasi.','Fill in name and amount.'],
+nav_report:['Ripoti','Reports'],repTitle:['Ripoti','Reports'],pToday:['Leo','Today'],pYday:['Jana','Yesterday'],pWeek:['Siku 7','Last 7 days'],pMonth:['Mwezi huu','This month'],pLMonth:['Mwezi uliopita','Last month'],
+fromD:['Kuanzia','From'],toD:['Hadi','To'],repFor:['Ripoti ya','Report for'],genAt:['Imetolewa','Generated'],endCap:['Mtaji wa mwisho','Closing capital'],growthP:['Ukuaji wa mtaji (kipindi)','Capital growth (period)'],
+closingsH:['Hesabu zilizofungwa','Closings'],txByType:['Miamala kwa aina','Transactions by type'],floatByNet:['Float kwa mtandao','Float by network'],openDebtsH:['Madeni yaliyo wazi','Open debts'],totalR:['Jumla','Total'],
+allTx:['Miamala yote','All transactions'],dlPdf:['Chapisha / PDF','Print / PDF'],dlCsv:['Pakua Excel (CSV)','Download Excel (CSV)'],dlHtml:['Pakua ripoti (faili)','Download report (file)'],shareWa:['Tuma WhatsApp','Send on WhatsApp'],
+share:['Shiriki','Share'],copyTxt:['Nakili maandishi','Copy text'],copied:['Imenakiliwa','Copied'],noData:['Hakuna hesabu zilizofungwa katika kipindi hiki.','No closings in this period.'],txCount:['Miamala','Transactions'],
+backupT:['Nakala ya data (backup)','Data backup'],backupHint:['Pakua nakala mara kwa mara na uihifadhi mahali salama (Google Drive, WhatsApp kwako mwenyewe, au flash). Ukibadilisha simu au data ikifutika, unairudisha hapa.','Download a backup regularly and keep it somewhere safe (Google Drive, WhatsApp to yourself, or a flash drive). If you change phones or data is wiped, restore it here.'],
+backup:['Pakua nakala','Download backup'],restore:['Rudisha kutoka nakala','Restore from backup'],lastBk:['Nakala ya mwisho','Last backup'],never:['bado haijapakuliwa','never'],bkDone:['Nakala imepakuliwa','Backup downloaded'],
+confRestore:['Data iliyopo sasa itabadilishwa na data ya nakala hii. Endelea?','Current data will be replaced by this backup. Continue?'],restored:['Data imerudishwa','Data restored'],badFile:['Faili hili si nakala ya MaliTrack.','This file is not a MaliTrack backup.'],
+bkRemind:['Hujapakua nakala ya data kwa zaidi ya siku 7 — simu ikipotea, data inapotea.','No backup for over 7 days — if the phone is lost, the data is lost.'],
+pinT:['Usalama (PIN)','Security (PIN)'],pinHint:['PIN inazuia mtu mwingine kufungua mfumo kwenye kifaa hiki. Ukiisahau, utalazimika kufuta data ya kivinjari na kurudisha nakala.','A PIN stops others opening the system on this device. If you forget it, you must clear browser data and restore a backup.'],
+newPin:['PIN mpya (tarakimu 4–6)','New PIN (4–6 digits)'],pin2:['Rudia PIN','Repeat PIN'],setPin:['Weka PIN','Set PIN'],rmPin:['Ondoa PIN','Remove PIN'],pinSet:['PIN imewekwa','PIN set'],pinRm:['PIN imeondolewa','PIN removed'],
+pinBad:['PIN lazima iwe tarakimu 4–6 na zote mbili zifanane.','PIN must be 4–6 digits and both must match.'],lockNow:['Funga mfumo (lock)','Lock'],enterPin:['Weka PIN kufungua','Enter PIN to unlock'],unlock:['Fungua','Unlock'],wrongPin:['PIN si sahihi','Wrong PIN'],pinOn:['PIN imewashwa kwenye kifaa hiki.','PIN is on for this device.'],
+minF:['Kiwango cha chini (TSh)','Minimum (TSh)'],lowF:['Float iko chini ya kiwango','Float below minimum'],txSearch:['Tafuta namba ya mteja, jina au ref (siku zote)…','Search customer number, name or ref (all days)…'],results:['Matokeo','Results'],
+nav_tx:['Muamala Mpya','New transaction'],nav_txs:['Miamala','Transactions'],nav_bal:['Salio la Sasa','Current balances'],
+ty_dep:['Kuweka (kutuma kwa mteja)','Deposit (send to customer)'],ty_wd:['Kutoa (kupokea kutoka kwa mteja)','Withdrawal (receive from customer)'],
+ty_air:['Vocha (muda wa maongezi)','Airtime voucher'],ty_bun:['Vifurushi (bando)','Bundles'],ty_move:['Uhamisho wa float','Float transfer'],
+txTitle:['Muamala Mpya','New transaction'],net:['Mtandao / benki','Network / bank'],txType:['Aina','Type'],cphone:['Namba ya mteja','Customer number'],
+cname:['Jina la mteja (si lazima)','Customer name (optional)'],ref:['Kumbukumbu / Ref (si lazima)','Reference (optional)'],commE:['Kamisheni (si lazima)','Commission (optional)'],commS:['Kamisheni','Commission'],
+from:['Kutoka','From'],to:['Kwenda','To'],saveTx:['Hifadhi muamala','Save transaction'],txSaved:['Muamala umehifadhiwa','Transaction saved'],
+effect:['Athari kwenye salio','Effect on balances'],txToday:['Miamala ya leo','Transactions today'],volume:['Thamani ya miamala','Transaction value'],
+commEarned:['Kamisheni (makadirio)','Commission (estimate)'],noTx:['Hakuna miamala bado.','No transactions yet.'],byType:['Kwa aina','By type'],byNet:['Kwa mtandao','By network'],
+inF:['Float imeingia','Float in'],outF:['Float imetoka','Float out'],
+balTitle:['Salio la Sasa','Current balances'],balHint:['Salio la hesabu iliyopita + miamala ya leo. Linganisha na salio halisi kwenye simu.','Last closing balances + today’s transactions. Compare with the real balance on the phone.'],
+opening:['Salio la kuanzia','Opening'],nowBal:['salio sasa','now'],movement:['Mabadiliko','Movement'],
+negWarn:['Salio hasi — angalia miamala au weka float','Negative balance — check transactions or top up'],fromTx:['Kwa miamala','Per transactions'],
+noBase:['Hakuna hesabu iliyopita — salio la kuanzia ni 0. Funga hesabu ya kwanza ili kuweka salio.','No previous closing — opening balances are 0. Do a first closing to set them.'],
+prefillTx:['Salio limejazwa kutoka miamala ya siku hii — hesabu salio halisi kwenye simu na urekebishe.','Balances filled from this day’s transactions — count the real phone balances and correct them.'],
+newTx:['Muamala mpya','New transaction'],needAmt:['Weka kiasi.','Enter an amount.'],sameAcc:['Chagua akaunti mbili tofauti.','Choose two different accounts.']
+};
+let lang='sw';try{lang=localStorage.getItem('mt_lang')||'sw'}catch(e){}
+const t=k=>(L[k]||[k,k])[lang==='sw'?0:1];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const fm=n=>'TSh '+Math.round(num(n)).toLocaleString('en-US');
+const fs=n=>(n>=0?'+':'')+fm(n);
+const cls=n=>n<0?'neg':n>0?'pos':'';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(s,k)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+k);return iso(d)};
+const MON={sw:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ago','Sep','Okt','Nov','Des'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const fd=s=>{if(!s)return'';const[y,m,d]=s.split('-');return +d+' '+MON[lang][+m-1]+' '+y};
+const fmon=s=>{const[y,m]=s.split('-');return MON[lang][+m-1]+' '+y};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o??null));
+const sum=(a,f)=>a.reduce((s,x)=>s+num(typeof f==='function'?f(x):x[f]),0);
+const $=id=>document.getElementById(id);
+const DEF_NETS=[{id:'mpesa',name:'M-Pesa (Vodacom)'},{id:'mixx',name:'Mixx by Yas (Tigo Pesa)'},{id:'airtel',name:'Airtel Money'},{id:'halo',name:'HaloPesa'},{id:'crdb',name:'CRDB Bank (Wakala)'},{id:'nmb',name:'NMB Bank (Wakala)'}];
+let S={meta:null,closings:{},debts:{},tx:{}};
+let mode='loading',db=null,note='',pend=false;
+const meta=()=>Object.assign({biz:'Wakala Dar',owner:'Juma',role:'Mhudumu',nets:DEF_NETS,tasks:[]},S.meta||{});
+
+/* ---------- storage ---------- */
+const LS='malitrack_v1';
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign({meta:null,closings:{},debts:{},tx:{}},j)}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const Q={};
+function persist(path,fn){Q[path]=(Q[path]||Promise.resolve()).then(fn).catch(e=>toast(t('saveErr')+(e&&e.code?' ('+e.code+')':'')))}
+function put(col,id,data){
+  if(col==='biz')S.meta=data;else S[col][id]=data;
+  if(db){const p=col+'/'+id;persist(p,()=>db.doc(p).set(data))}else saveLocal();
+  render();
+}
+function del(col,id){
+  if(col==='biz')S.meta=null;else delete S[col][id];
+  if(db){const p=col+'/'+id;persist(p,()=>db.doc(p).delete())}else saveLocal();
+  render();
+}
+async function boot(){
+  if(!(window.claude&&typeof claude.use==='function')){mode='local';loadLocal();render();return}
+  render();
+  let d=null;try{d=await claude.use('db')}catch(e){}
+  if(!d){mode='local';loadLocal();render();return}
+  db=d;const got={};let fresh=false;
+  const timer=setTimeout(()=>{if(!fresh){note=t('slow');if(mode==='loading')mode='db';render()}},10000);
+  const done=(k,m)=>{got[k]=1;if(Object.keys(got).length>=4&&mode==='loading')mode='db';if(m&&!m.fromCache){fresh=true;clearTimeout(timer);note=''}schedule()};
+  const err=e=>{clearTimeout(timer);note=t('saveErr')+' ('+(e&&e.code||'')+')';if(mode==='loading')mode='db';render()};
+  db.doc('biz/meta').onSnapshot(s=>{S.meta=s.exists?clone(s.data()):null;done('m',s.metadata)},err);
+  ['closings','debts','tx'].forEach(c=>db.collection(c).onSnapshot(q=>{const o={};q.docs.forEach(x=>o[x.id]=clone(x.data()));S[c]=o;done(c,q.metadata)},err));
+}
+function schedule(){const a=document.activeElement;if(a&&a.matches('input,select,textarea')&&a.closest('#view,#modal')){pend=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(pend&&!(a&&a.matches('input,select,textarea'))){pend=false;render()}},60));
+
+/* ---------- calculations ---------- */
+const floatSum=c=>sum(Object.values(c.floats||{}),x=>x);
+const capOf=c=>floatSum(c)+num(c.cash)+num(c.owedToMe)-num(c.iOwe);
+const closings=()=>Object.values(S.closings).filter(c=>c&&c.date).sort((a,b)=>a.date<b.date?-1:1);
+function calc(c,list){
+  const prev=list.filter(x=>x.date<c.date).pop();const mtaji=capOf(c);
+  const adj=num(c.comm)-num(c.exp)+num(c.capIn)-num(c.capOut);
+  const expected=prev?capOf(prev)+adj:mtaji;
+  return{mtaji,prev,adj,expected,diff:prev?mtaji-expected:0,change:prev?mtaji-capOf(prev):0};
+}
+const TYPES=['dep','wd','air','bun','move'];
+function txEff(x){const e={},a=num(x.amount);if(x.type==='move'){e[x.from]=(e[x.from]||0)-a;e[x.to]=(e[x.to]||0)+a}else if(x.type==='wd'){e[x.net]=a;e.cash=-a}else{e[x.net]=-a;e.cash=a}return e}
+const txOf=d=>(S.tx[d]&&S.tx[d].list)||[];
+function balAt(d){const base=closings().filter(c=>c.date<d).pop(),b={cash:base?num(base.cash):0};meta().nets.forEach(n=>b[n.id]=base?num((base.floats||{})[n.id]):0);
+  const open=Object.assign({},b);txOf(d).forEach(x=>{const e=txEff(x);for(const k in e)b[k]=(b[k]||0)+e[k]});return{base,open,now:b}}
+const hhmm=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+const diffLabel=d=>d<0?t('short'):d>0?t('over'):t('even');
+function debtTotals(){let i=0,o=0;Object.values(S.debts).forEach(d=>{const b=num(d.amount)-num(d.paid);if(b>0){if(d.type==='out')o+=b;else i+=b}});return{in:i,out:o}}
+
+/* ---------- small builders ---------- */
+const card=(k,v,s,c)=>`<div class="card" style="--c:${c}"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+const row=(k,v,c='')=>`<div class="row"><span>${k}</span><b class="${c}">${v}</b></div>`;
+const numIn=(f,v,lab,hint='')=>`<label class="f">${lab}<input inputmode="numeric" data-f="${f}" value="${num(v)||''}" placeholder="0">${hint?`<span class="small">${hint}</span>`:''}</label>`;
+
+/* ---------- views ---------- */
+function vDash(){
+  const m=meta(),list=closings(),last=list.at(-1),td=today(),l=txOf(td),open=m.tasks.filter(x=>!x.done),dt=debtTotals(),b=balAt(td);
+  const lowN=m.nets.filter(n=>{const v=b.now[n.id]||0;return num(n.min)>0&&v>=0&&v<num(n.min)}).map(n=>n.name);
+  const fl=sum(m.nets,n=>b.now[n.id]||0),neg=m.nets.filter(n=>(b.now[n.id]||0)<0).map(n=>n.name).concat(b.now.cash<0?[t('cash')]:[]);
+  return `<div class="vh"><div><h1>${t('hello')}, ${esc(m.owner)}</h1><span class="mute">${fd(td)}</span></div><button class="btn pri" data-act="go" data-to="tx">${t('newTx')}</button></div>
+  ${S.closings[td]?'':`<div class="alert"><span>${t('notClosed')}</span><button class="btn sm pri" data-act="go" data-to="close" data-date="${td}">${t('startClose')}</button></div>`}
+  ${lowN.length?`<div class="alert"><span>${t('lowF')}: <b>${esc(lowN.join(', '))}</b></span><button class="btn sm" data-act="go" data-to="tx">${t('newTx')}</button></div>`:''}
+  ${needBk()?`<div class="alert"><span>${t('bkRemind')}</span><button class="btn sm pri" data-act="backup">${t('backup')}</button></div>`:''}
+  ${neg.length?`<div class="alert"><span class="neg">${t('negWarn')}: ${esc(neg.join(', '))}</span><button class="btn sm" data-act="go" data-to="bal">${t('nav_bal')}</button></div>`:''}
+  <div class="cards">${card(t('cap'),last?fm(capOf(last)):'—',last?t('until')+' '+fd(last.date):'','var(--fill)')}
+  ${card(t('txToday'),l.length,fm(sum(l.filter(x=>x.type!=='move'),'amount')),'var(--amber)')}
+  ${card(t('commEarned'),fm(sum(l,'comm')),t('txToday'),'var(--green)')}
+  ${card(t('float')+' — '+t('nowBal'),fm(fl),'','var(--amber)')}${card(t('cash')+' — '+t('nowBal'),fm(b.now.cash),'','var(--green)')}
+  ${card(t('owedMe'),fm(dt.in),t('openDebts'),'var(--orange)')}</div>
+  <div class="two"><div class="panel"><div class="vh" style="margin:0 0 6px"><h2 style="margin:0">${t('txToday')}</h2><button class="btn sm" data-act="go" data-to="txs">${t('seeAll')}</button></div>
+  ${l.slice().reverse().slice(0,8).map(txRow).join('')||`<p class="mute">${t('noTx')}</p>`}</div>
+  <div class="panel"><h2>${t('openTasks')}</h2>${open.length?open.slice(0,6).map(x=>`<label class="check"><input type="checkbox" data-act="toggleTask" data-id="${esc(x.id)}"><span>${esc(x.text)}${x.due?` <span class="mute small">· ${fd(x.due)}</span>`:''}</span></label>`).join(''):`<p class="mute">${t('noTasks')}</p>`}</div></div>`;
+}
+function vSummary(){
+  const m=meta(),list=closings(),last=list.at(-1);
+  const head=`<div class="vh"><h1>${t('sumTitle')} – ${esc(m.biz)}</h1><button class="btn" data-act="go" data-to="close" data-date="${today()}">${t('editToday')}</button></div>`;
+  if(!last)return head+`<div class="panel empty"><p>${t('noClose')}</p><div class="acts" style="justify-content:center"><button class="btn pri" data-act="go" data-to="close" data-date="${today()}">${t('startClose')}</button><button class="btn" data-act="sample">${t('sample')}</button></div></div>`;
+  const r=calc(last,list),fl=last.floats||{},nets=m.nets.filter(n=>n.id in fl||true);
+  const vals=nets.map(n=>num(fl[n.id])),mx=Math.max(1,...vals,num(last.cash));
+  const mon=last.date.slice(0,7),ms=list.filter(c=>c.date.startsWith(mon));
+  const comm=sum(ms,'comm'),ex=sum(ms,'exp'),dsum=sum(ms,c=>calc(c,list).diff),gr=capOf(last)-capOf(ms[0]);
+  const tr=list.slice(-14).reverse(),tmx=Math.max(1,...tr.map(capOf));
+  return head+`<div class="cards">
+  ${card(t('cap'),fm(r.mtaji),t('until')+' '+fd(last.date),'var(--fill)')}
+  ${card(t('float'),fm(floatSum(last)),Object.values(fl).filter(v=>num(v)>0).length+' '+t('nets'),'var(--amber)')}
+  ${card(t('cash'),fm(last.cash),'','var(--green)')}${card(t('owedMe'),fm(last.owedToMe),'','var(--orange)')}${card(t('iOwe'),fm(last.iOwe),'','var(--red)')}
+  ${card(t('lastDiff'),`<span class="${cls(r.diff)}">${fm(r.diff)}</span>`,diffLabel(r.diff),r.diff<0?'var(--red)':'var(--green)')}</div>
+  <div class="two"><div class="panel"><h2>${t('floatBy')} <span class="mute small">(${fd(last.date)})</span></h2>
+  ${nets.map((n,i)=>`<div class="fl"><div class="row"><span>${esc(n.name)}</span><b>${fm(vals[i])}</b></div><div class="bar"><i style="width:${vals[i]/mx*100}%"></i></div></div>`).join('')}
+  <div class="row"><b>${t('cash')}</b><b>${fm(last.cash)}</b></div></div>
+  <div class="panel"><h2>${t('month')} <span class="mute small">(${fmon(mon)})</span></h2>
+  ${row(t('mClosed'),ms.length)}${row(t('mComm'),fm(comm),'pos')}${row(t('mExp'),fm(ex),'neg')}${row('<b>'+t('mNet')+'</b>',fm(comm-ex),cls(comm-ex))}
+  ${row(t('mDiff'),fm(dsum),cls(dsum))}${row(t('mGrowth')+' '+fd(ms[0].date),fs(gr),cls(gr))}</div></div>
+  <div class="panel"><div class="vh" style="margin-bottom:8px"><h2 style="margin:0">${t('trend')}</h2><button class="btn sm" data-act="go" data-to="history">${t('seeAll')}</button></div>
+  <div class="scroll"><table><thead><tr><th>${t('date')}</th><th class="hn"></th><th class="n">${t('cap')}</th><th class="n">${t('change')}</th><th class="n">${t('mComm')}</th><th class="n">${t('diff')}</th><th></th></tr></thead><tbody>
+  ${tr.map(c=>{const x=calc(c,list);return `<tr><td class="n" style="text-align:left">${fd(c.date)}</td><td class="hn" style="width:30%"><div class="tb" style="width:${capOf(c)/tmx*100}%"></div></td><td class="n"><b>${fm(x.mtaji)}</b></td><td class="n ${cls(x.change)}">${fs(x.change)}</td><td class="n">${fm(c.comm)}</td><td class="n ${cls(x.diff)}">${fm(x.diff)}</td><td class="n"><button class="btn sm" data-act="viewClose" data-id="${esc(c.date)}">${t('view')}</button></td></tr>`}).join('')}
+  </tbody></table></div></div>`;
+}
+let closeDate=today(),draft=null;
+function vClose(){
+  const m=meta(),list=closings();
+  const bl=balAt(closeDate),hasTx=txOf(closeDate).length>0;
+  if(!draft||draft.date!==closeDate){const ex=S.closings[closeDate],dt=debtTotals(),fl={};m.nets.forEach(n=>fl[n.id]=bl.now[n.id]||0);
+    draft=ex?Object.assign({floats:{}},clone(ex)):{date:closeDate,floats:fl,cash:bl.now.cash||0,owedToMe:dt.in,iOwe:dt.out,comm:0,exp:0,capIn:0,capOut:0,note:'',fresh:1}}
+  const hint=id=>hasTx?t('fromTx')+': '+fm(bl.now[id]||0):'';
+  const ex=!!S.closings[closeDate];
+  return `<div class="vh"><div><h1>${t('closeTitle')}</h1><p class="mute" style="margin:4px 0 0">${t('closeHint')}</p></div></div>
+  <form id="closeForm" class="closeg"><div>
+  <div class="panel"><div class="fg"><label class="f">${t('date')}<input type="date" id="closeDate" value="${esc(closeDate)}" max="${today()}"></label></div>${ex?`<p class="note" style="margin:12px 0 0">${t('existsNote')}</p>`:''}</div>
+  <div class="panel"><h2>${t('balances')}</h2><div class="fg">${m.nets.map(n=>numIn('fl:'+esc(n.id),draft.floats[n.id],esc(n.name),hint(n.id))).join('')}${numIn('cash',draft.cash,t('cash'),hint('cash'))}</div>${draft.fresh&&hasTx?`<p class="note" style="margin:12px 0 0">${t('prefillTx')}</p>`:''}</div>
+  <div class="panel"><h2>${t('debtsSec')}</h2><div class="fg">${numIn('owedToMe',draft.owedToMe,t('owedMe'))}${numIn('iOwe',draft.iOwe,t('iOwe'))}</div>${draft.fresh?`<p class="mute small" style="margin:8px 0 0">${t('fromDebts')}</p>`:''}</div>
+  <div class="panel"><h2>${t('moves')}</h2><div class="fg">${numIn('comm',draft.comm,t('comm'))}${numIn('exp',draft.exp,t('exp'))}${numIn('capIn',draft.capIn,t('capIn'))}${numIn('capOut',draft.capOut,t('capOut'))}</div>
+  <label class="f" style="margin-top:12px">${t('note')}<textarea data-f="note">${esc(draft.note)}</textarea></label></div></div>
+  <div class="panel res" id="closeRes">${closeRes()}</div></form>`;
+}
+function closeRes(){
+  const r=calc(draft,closings());
+  return `<div class="mute">${t('cap')} · ${fd(draft.date)}</div><div class="big">${fm(r.mtaji)}</div>
+  ${row(t('float'),fm(floatSum(draft)))}${row(t('cash'),fm(draft.cash))}${row('+ '+t('owedMe'),fm(draft.owedToMe))}${row('− '+t('iOwe'),fm(draft.iOwe))}
+  ${r.prev?row(t('prevCap')+' ('+fd(r.prev.date)+')',fm(capOf(r.prev)))+row(t('adj'),fs(r.adj),cls(r.adj))+row(t('expected'),fm(r.expected))+
+  `<div class="row"><span><b>${t('diff')}</b><br><span class="small ${cls(r.diff)}">${diffLabel(r.diff)}</span></span><b class="${cls(r.diff)}" style="font-size:20px">${fm(r.diff)}</b></div>`
+  :`<p class="note" style="margin-top:12px">${t('firstClose')}</p>`}
+  <button class="btn pri" type="submit" style="width:100%;margin-top:14px">${S.closings[draft.date]?t('update'):t('save')}</button>`;
+}
+let debtTab='open';
+function vDebts(){
+  const dt=debtTotals(),all=Object.entries(S.debts).map(([id,d])=>Object.assign({id},d)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const list=all.filter(d=>{const b=num(d.amount)-num(d.paid);return debtTab==='all'||(debtTab==='open'?b>0:b<=0)});
+  return `<div class="vh"><h1>${t('debtTitle')}</h1></div>
+  <div class="cards">${card(t('owedMe'),fm(dt.in),t('openDebts'),'var(--orange)')}${card(t('iOwe'),fm(dt.out),t('openDebts'),'var(--red)')}</div>
+  <form class="panel" id="debtForm"><h2>${t('addDebt')}</h2><div class="fg">
+  <label class="f">${t('name')}<input name="name" required></label><label class="f">${t('phone')}<input name="phone" type="tel" inputmode="tel"></label>
+  <label class="f">${t('type')}<select name="type"><option value="in">${t('tIn')}</option><option value="out">${t('tOut')}</option></select></label>
+  <label class="f">${t('amount')}<input name="amount" inputmode="numeric" required></label><label class="f">${t('date')}<input name="date" type="date" value="${today()}"></label>
+  <label class="f">${t('note')}<input name="note"></label></div><button class="btn pri" style="margin-top:12px">${t('addDebt')}</button></form>
+  <div class="panel"><div class="tabs">${['open','cleared','all'].map(k=>`<button data-act="debtTab" data-id="${k}" class="${debtTab===k?'on':''}">${t(k)}</button>`).join('')}</div>
+  ${list.length?`<table class="stack"><thead><tr><th>${t('name')}</th><th>${t('type')}</th><th class="n">${t('amount')}</th><th class="n">${t('paid')}</th><th class="n">${t('bal')}</th><th>${t('date')}</th><th></th></tr></thead><tbody>
+  ${list.map(d=>{const b=num(d.amount)-num(d.paid);return `<tr><td><b>${esc(d.name)}</b>${d.phone?`<div class="small mute">${esc(d.phone)}</div>`:''}${d.note?`<div class="small mute">${esc(d.note)}</div>`:''}</td>
+  <td><span class="badge ${d.type==='out'?'r':''}">${d.type==='out'?t('iOwe'):t('owedMe')}</span></td><td class="n">${fm(d.amount)}</td><td class="n">${fm(d.paid)}</td><td class="n"><b>${fm(b)}</b></td><td>${fd(d.date)}</td>
+  <td><div class="acts">${b>0?`<button class="btn sm pri" data-act="pay" data-id="${esc(d.id)}">${t('pay')}</button>`:''}<button class="btn sm danger" data-act="delDebt" data-id="${esc(d.id)}">${t('del')}</button></div></td></tr>`}).join('')}</tbody></table>`:`<p class="mute">${t('noDebts')}</p>`}</div>`;
+}
+let histMonth='all';
+function vHistory(){
+  const list=closings(),months=[...new Set(list.map(c=>c.date.slice(0,7)))].reverse(),sh=list.filter(c=>histMonth==='all'||c.date.startsWith(histMonth)).reverse();
+  return `<div class="vh"><h1>${t('histTitle')}</h1><select id="histMonth" style="width:auto"><option value="all">${t('allMonths')}</option>${months.map(x=>`<option value="${esc(x)}" ${x===histMonth?'selected':''}>${fmon(x)}</option>`).join('')}</select></div>
+  <div class="panel">${sh.length?`<div class="scroll"><table><thead><tr><th>${t('date')}</th><th class="n">${t('cap')}</th><th class="n">${t('change')}</th><th class="n">${t('comm')}</th><th class="n">${t('mExp')}</th><th class="n">${t('diff')}</th><th></th></tr></thead><tbody>
+  ${sh.map(c=>{const x=calc(c,list);return `<tr><td style="white-space:nowrap">${fd(c.date)}</td><td class="n"><b>${fm(x.mtaji)}</b></td><td class="n ${cls(x.change)}">${fs(x.change)}</td><td class="n">${fm(c.comm)}</td><td class="n">${fm(c.exp)}</td><td class="n ${cls(x.diff)}">${fm(x.diff)}</td>
+  <td><div class="acts" style="flex-wrap:nowrap"><button class="btn sm" data-act="viewClose" data-id="${esc(c.date)}">${t('view')}</button><button class="btn sm" data-act="editClose" data-id="${esc(c.date)}">${t('edit')}</button><button class="btn sm danger" data-act="delClose" data-id="${esc(c.date)}">${t('del')}</button></div></td></tr>`}).join('')}
+  </tbody></table></div>`:`<p class="mute">${t('noHist')}</p>`}</div>`;
+}
+const accName=id=>id==='cash'?t('cash'):((meta().nets.find(n=>n.id===id)||{}).name||id);
+const accOpts=(sel,withCash)=>(withCash?`<option value="cash" ${sel==='cash'?'selected':''}>${t('cash')}</option>`:'')+meta().nets.map(n=>`<option value="${esc(n.id)}" ${sel===n.id?'selected':''}>${esc(n.name)}</option>`).join('');
+const tyBadge=ty=>`<span class="badge ${ty==='move'?'a':ty==='wd'?'':'r'}">${t('ty_'+ty)}</span>`;
+const txWhere=x=>x.type==='move'?esc(accName(x.from))+' → '+esc(accName(x.to)):esc(accName(x.net));
+const txRow=x=>row(`${esc(x.time)} · ${t('ty_'+x.type)}<br><span class="small mute">${txWhere(x)}${x.phone?' · '+esc(x.phone):''}</span>`,fm(x.amount));
+let txDraft=null,txDate=today();
+function txD(){const ns=meta().nets,f=ns[0]?ns[0].id:'';if(!txDraft)txDraft={type:'dep',net:f,amount:'',phone:'',name:'',ref:'',comm:'',from:'cash',to:f};
+  const ok=id=>id==='cash'||ns.some(n=>n.id===id);if(!ns.some(n=>n.id===txDraft.net))txDraft.net=f;if(!ok(txDraft.from))txDraft.from='cash';if(!ok(txDraft.to))txDraft.to=f;return txDraft}
+function txEffHTML(){
+  const d=txD(),now=balAt(today()).now,e=txEff(Object.assign({},d,{amount:num(d.amount)}));
+  return `<h2>${t('effect')}</h2>`+Object.keys(e).map(k=>{const b=now[k]||0,af=b+e[k];return `<div class="row"><span>${esc(accName(k))}<br><span class="small mute">${fm(b)} <span class="${cls(e[k])}">${fs(e[k])}</span></span></span><b class="${af<0?'neg':''}">${fm(af)}</b></div>${af<0?`<p class="small neg" style="margin:4px 0">${t('negWarn')}</p>`:''}`}).join('');
+}
+function vTx(){
+  const d=txD(),list=txOf(today()),mv=d.type==='move';
+  return `<div class="vh"><h1>${t('txTitle')}</h1><span class="mute">${fd(today())}</span></div>
+  <div class="tabs">${TYPES.map(k=>`<button data-act="txType" data-id="${k}" class="${d.type===k?'on':''}">${t('ty_'+k)}</button>`).join('')}</div>
+  <form id="txForm" class="closeg"><div class="panel"><div class="fg">
+  ${mv?`<label class="f">${t('from')}<select data-t="from">${accOpts(d.from,1)}</select></label><label class="f">${t('to')}<select data-t="to">${accOpts(d.to,1)}</select></label>`
+     :`<label class="f">${t('net')}<select data-t="net">${accOpts(d.net,0)}</select></label>`}
+  <label class="f">${t('amount')}<input data-t="amount" inputmode="numeric" value="${esc(d.amount)}" placeholder="0"></label>
+  ${mv?'':`<label class="f">${t('cphone')}<input data-t="phone" type="tel" inputmode="tel" value="${esc(d.phone)}"></label><label class="f">${t('cname')}<input data-t="name" value="${esc(d.name)}"></label>
+  <label class="f">${t('commE')}<input data-t="comm" inputmode="numeric" value="${esc(d.comm)}" placeholder="0"></label>`}
+  <label class="f">${t('ref')}<input data-t="ref" value="${esc(d.ref)}"></label></div>
+  <button class="btn pri" style="margin-top:14px;width:100%">${t('saveTx')}</button></div>
+  <div class="panel res"><div id="txEff">${txEffHTML()}</div>
+  <h2 style="margin-top:16px">${t('txToday')} (${list.length})</h2>${list.slice().reverse().slice(0,6).map(txRow).join('')||`<p class="mute">${t('noTx')}</p>`}
+  <button type="button" class="btn sm" data-act="go" data-to="txs" style="margin-top:10px">${t('seeAll')}</button></div></form>`;
+}
+function vTxs(){
+  const l=txOf(txDate),nm=l.filter(x=>x.type!=='move');
+  const bt=TYPES.map(k=>{const q=l.filter(x=>x.type===k);return[k,q.length,sum(q,'amount'),sum(q,'comm')]}).filter(r=>r[1]);
+  const bn=meta().nets.map(n=>{const q=l.map(x=>txEff(x)[n.id]||0);return[n.name,sum(q.filter(v=>v>0),v=>v),-sum(q.filter(v=>v<0),v=>v)]}).filter(r=>r[1]||r[2]);
+  return `<div class="vh"><h1>${t('nav_txs')}</h1><div class="acts"><input type="date" id="txDate" value="${esc(txDate)}" max="${today()}" style="width:auto"><button class="btn pri" data-act="go" data-to="tx">${t('newTx')}</button></div></div>
+  <div class="cards">${card(t('count'),l.length,fd(txDate),'var(--fill)')}${card(t('volume'),fm(sum(nm,'amount')),'','var(--amber)')}${card(t('commEarned'),fm(sum(l,'comm')),'','var(--green)')}</div>
+  ${l.length?`<div class="two"><div class="panel"><h2>${t('byType')}</h2>${bt.map(r=>row(`${t('ty_'+r[0])} <span class="mute small">· ${r[1]}</span>`,fm(r[2]))).join('')}</div>
+  <div class="panel"><h2>${t('byNet')}</h2><div class="scroll"><table><thead><tr><th>${t('net')}</th><th class="n">${t('inF')}</th><th class="n">${t('outF')}</th></tr></thead><tbody>
+  ${bn.map(r=>`<tr><td>${esc(r[0])}</td><td class="n pos">${fm(r[1])}</td><td class="n neg">${fm(r[2])}</td></tr>`).join('')}</tbody></table></div></div></div>`:''}
+  <div class="panel"><input id="txSearch" type="search" placeholder="${t('txSearch')}" value="${esc(txQ)}" style="margin-bottom:12px"><div id="txList">${txListHTML()}</div></div>`;
+}
+let txQ='';
+function txListHTML(){
+  let l,all=false;const q=txQ.trim().toLowerCase();
+  if(q){all=true;l=[];Object.keys(S.tx).sort().forEach(d=>txOf(d).forEach(x=>{if(((x.phone||'')+' '+(x.name||'')+' '+(x.ref||'')).toLowerCase().includes(q))l.push(Object.assign({date:d},x))}))}
+  else l=txOf(txDate).map(x=>Object.assign({date:txDate},x));
+  if(!l.length)return `<p class="mute">${t('noTx')}</p>`;
+  return `${all?`<p class="small mute">${t('results')}: ${l.length}</p>`:''}<table class="stack"><thead><tr><th>${t('time')}</th><th>${t('txType')}</th><th>${t('net')}</th><th>${t('cphone')}</th><th class="n">${t('amount')}</th><th class="n">${t('commS')}</th><th></th></tr></thead><tbody>
+  ${l.slice().reverse().map(x=>`<tr><td>${all?fd(x.date)+' ':''}${esc(x.time)}</td><td>${tyBadge(x.type)}</td><td>${txWhere(x)}</td><td>${esc(x.phone)}${x.name?`<div class="small mute">${esc(x.name)}</div>`:''}${x.ref?`<div class="small mute">Ref: ${esc(x.ref)}</div>`:''}</td><td class="n"><b>${fm(x.amount)}</b></td><td class="n">${fm(x.comm)}</td><td><div class="acts"><button class="btn sm danger" data-act="delTx" data-id="${esc(x.id)}" data-date="${esc(x.date)}">${t('del')}</button></div></td></tr>`).join('')}
+  </tbody></table>`;
+}
+function vBal(){
+  const b=balAt(today()),m=meta(),dt=debtTotals(),ids=m.nets.map(n=>n.id).concat(['cash']),fl=sum(m.nets,n=>b.now[n.id]||0);
+  return `<div class="vh"><div><h1>${t('balTitle')}</h1><p class="mute" style="margin:4px 0 0">${t('balHint')}</p></div><div class="acts"><button class="btn" data-act="go" data-to="tx">${t('newTx')}</button><button class="btn pri" data-act="go" data-to="close" data-date="${today()}">${t('startClose')}</button></div></div>
+  ${b.base?'':`<div class="alert"><span>${t('noBase')}</span></div>`}
+  <div class="cards">${card(t('float'),fm(fl),'','var(--amber)')}${card(t('cash'),fm(b.now.cash),'','var(--green)')}${card(t('cap'),fm(fl+num(b.now.cash)+dt.in-dt.out),t('nowBal'),'var(--fill)')}</div>
+  <div class="panel"><div class="scroll"><table><thead><tr><th>${t('net')}</th><th class="n">${t('opening')}${b.base?' · '+fd(b.base.date):''}</th><th class="n">${t('movement')}</th><th class="n">${t('nowBal')}</th></tr></thead><tbody>
+  ${ids.map(id=>{const o=b.open[id]||0,n=b.now[id]||0;return `<tr><td>${id==='cash'?'<b>'+t('cash')+'</b>':esc(accName(id))}${n<0?`<div class="small neg">${t('negWarn')}</div>`:id!=='cash'&&num((m.nets.find(x=>x.id===id)||{}).min)>n?`<div><span class="badge a">${t('lowF')}</span></div>`:''}</td><td class="n">${fm(o)}</td><td class="n ${cls(n-o)}">${fs(n-o)}</td><td class="n"><b class="${n<0?'neg':''}">${fm(n)}</b></td></tr>`}).join('')}
+  </tbody></table></div></div>`;
+}
+function vTasks(){
+  const ts=meta().tasks,op=ts.filter(x=>!x.done),dn=ts.filter(x=>x.done);
+  const li=x=>`<div class="check"><input type="checkbox" data-act="toggleTask" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="${esc(x.text)}"><span style="flex:1" class="${x.done?'done':''}">${esc(x.text)}${x.due?` <span class="mute small">· ${fd(x.due)}</span>`:''}</span><button class="btn sm danger" data-act="delTask" data-id="${esc(x.id)}">${t('del')}</button></div>`;
+  return `<div class="vh"><h1>${t('taskTitle')}</h1></div>
+  <form class="panel" id="taskForm"><div class="fg"><label class="f">${t('task')}<input name="text" required></label><label class="f">${t('due')}<input name="due" type="date"></label></div><button class="btn pri" style="margin-top:12px">${t('addTask')}</button></form>
+  <div class="panel"><h2>${t('openTasks')} (${op.length})</h2>${op.map(li).join('')||`<p class="mute">${t('noTasks')}</p>`}${dn.length?`<h2 style="margin-top:16px">${t('doneT')} (${dn.length})</h2>`+dn.map(li).join(''):''}</div>`;
+}
+function vMe(){
+  const m=meta(),lb=lastBk();
+  return `<div class="vh"><h1>${t('meTitle')}</h1></div>
+  <form class="panel" id="meForm"><div class="fg"><label class="f">${t('biz')}<input name="biz" value="${esc(m.biz)}"></label><label class="f">${t('owner')}<input name="owner" value="${esc(m.owner)}"></label><label class="f">${t('role')}<input name="role" value="${esc(m.role)}"></label></div><button class="btn pri" style="margin-top:12px">${t('saveMe')}</button></form>
+  <div class="panel"><h2>${t('backupT')}</h2><p class="mute">${t('backupHint')}</p><p class="small">${t('lastBk')}: <b>${lb?fd(lb):t('never')}</b></p>
+  <div class="acts" style="justify-content:flex-start"><button class="btn pri" data-act="backup">${t('backup')}</button><label class="btn" for="restoreFile" tabindex="0">${t('restore')}</label><input type="file" id="restoreFile" accept=".json,application/json" hidden></div></div>
+  <div class="panel"><h2>${t('netTitle')}</h2><p class="mute small">${t('minF')}: ${t('lowF').toLowerCase()} — ${lang==='sw'?'utaonywa kwenye Dashibodi.':'you are warned on the Dashboard.'}</p>
+  ${m.nets.map(n=>`<div class="row" style="flex-wrap:wrap"><input data-net="${esc(n.id)}" value="${esc(n.name)}" aria-label="${t('netName')}" style="flex:2 1 180px"><input data-netmin="${esc(n.id)}" inputmode="numeric" value="${num(n.min)||''}" placeholder="${t('minF')}" aria-label="${t('minF')}" style="flex:1 1 120px"><button class="btn sm danger" data-act="delNet" data-id="${esc(n.id)}">${t('del')}</button></div>`).join('')}
+  <form id="netForm" class="row"><input name="name" placeholder="${t('netName')}" required><button class="btn sm pri">${t('addNet')}</button></form></div>
+  <form class="panel" id="pinForm"><h2>${t('pinT')}</h2><p class="mute">${t('pinHint')}</p>${hasPin()?`<p class="note">${t('pinOn')}</p>`:''}
+  <div class="fg"><label class="f">${t('newPin')}<input name="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label class="f">${t('pin2')}<input name="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="btn pri">${t('setPin')}</button>${hasPin()?`<button type="button" class="btn danger" data-act="rmPin">${t('rmPin')}</button><button type="button" class="btn" data-act="lockNow">${t('lockNow')}</button>`:''}</div></form>
+  <div class="panel"><h2>${t('dataTitle')}</h2><p class="mute">${db?t('modeDb'):t('modeLocal')}</p><div class="acts" style="justify-content:flex-start"><button class="btn" data-act="sample">${t('sample')}</button><button class="btn danger" data-act="clearAll">${t('clearAll')}</button></div></div>`;
+}
+/* ---------- reports ---------- */
+let repA=today().slice(0,8)+'01',repB=today();
+function dayList(a,b){const r=[];let d=a,i=0;while(d<=b&&i<800){r.push(d);d=addDays(d,1);i++}return r}
+function repData(a,b){
+  if(a>b)[a,b]=[b,a];
+  const list=closings(),cs=list.filter(c=>c.date>=a&&c.date<=b).map(c=>Object.assign({c},calc(c,list))),tx=[];
+  dayList(a,b).forEach(d=>txOf(d).forEach(x=>tx.push(Object.assign({date:d},x))));
+  const bt=TYPES.map(k=>{const q=tx.filter(x=>x.type===k);return{k,n:q.length,v:sum(q,'amount'),c:sum(q,'comm')}});
+  const bn=meta().nets.map(n=>{const q=tx.map(x=>txEff(x)[n.id]||0);return{name:n.name,in:sum(q.filter(v=>v>0),v=>v),out:-sum(q.filter(v=>v<0),v=>v)}}).filter(r=>r.in||r.out);
+  const f=cs[0],l=cs.at(-1);
+  return{a,b,cs,tx,bt,bn,comm:sum(cs,x=>x.c.comm),exp:sum(cs,x=>x.c.exp),diff:sum(cs,'diff'),end:l?l.mtaji:0,growth:f?l.mtaji-(f.prev?capOf(f.prev):f.mtaji):0,
+    debts:Object.values(S.debts).filter(d=>num(d.amount)-num(d.paid)>0),dt:debtTotals(),txComm:sum(tx,'comm'),txVal:sum(tx.filter(x=>x.type!=='move'),'amount')};
+}
+function repHTML(r){
+  const m=meta(),tr=(c,k=[])=>`<tr>${c.map((v,i)=>`<td class="${i?'n ':''}${k[i]||''}">${v}</td>`).join('')}</tr>`;
+  const tbl=(h,rows,foot='')=>`<div class="scroll"><table><thead><tr>${h.map((x,i)=>`<th class="${i?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>${foot?`<tfoot>${foot}</tfoot>`:''}</table></div>`;
+  return `<div class="rh"><div><div class="rt1">MaliTrack — ${esc(m.biz)}</div><div class="mute">${t('repFor')} ${fd(r.a)} – ${fd(r.b)}</div></div><div class="mute small">${t('genAt')}: ${fd(today())} ${hhmm()} · ${esc(m.owner)}</div></div>
+  <div class="cards">${card(t('endCap'),r.cs.length?fm(r.end):'—','','var(--fill)')}${card(t('growthP'),`<span class="${cls(r.growth)}">${fs(r.growth)}</span>`,'','var(--fill)')}
+  ${card(t('mNet'),fm(r.comm-r.exp),t('mComm')+': '+fm(r.comm),'var(--green)')}${card(t('mDiff'),`<span class="${cls(r.diff)}">${fm(r.diff)}</span>`,diffLabel(r.diff),r.diff<0?'var(--red)':'var(--green)')}
+  ${card(t('txCount'),r.tx.length,fm(r.txVal),'var(--amber)')}</div>
+  <h3>${t('closingsH')} (${r.cs.length})</h3>${r.cs.length?tbl([t('date'),t('cap'),t('change'),t('comm'),t('mExp'),t('diff')],r.cs.map(x=>tr([fd(x.c.date),fm(x.mtaji),fs(x.change),fm(x.c.comm),fm(x.c.exp),fm(x.diff)],['','',cls(x.change),'','',cls(x.diff)])),
+    tr(['<b>'+t('totalR')+'</b>','','',`<b>${fm(r.comm)}</b>`,`<b>${fm(r.exp)}</b>`,`<b>${fm(r.diff)}</b>`])):`<p class="mute">${t('noData')}</p>`}
+  <h3>${t('txByType')}</h3>${r.tx.length?tbl([t('txType'),t('count'),t('amount'),t('commS')],r.bt.filter(x=>x.n).map(x=>tr([t('ty_'+x.k),x.n,fm(x.v),fm(x.c)])),tr(['<b>'+t('totalR')+'</b>','<b>'+r.tx.length+'</b>','',`<b>${fm(r.txComm)}</b>`])):`<p class="mute">${t('noTx')}</p>`}
+  ${r.bn.length?`<h3>${t('floatByNet')}</h3>`+tbl([t('net'),t('inF'),t('outF')],r.bn.map(x=>tr([esc(x.name),fm(x.in),fm(x.out)],['','pos','neg']))):''}
+  <h3>${t('openDebtsH')}</h3>${r.debts.length?tbl([t('name'),t('type'),t('bal')],r.debts.map(d=>tr([esc(d.name),d.type==='out'?t('iOwe'):t('owedMe'),fm(num(d.amount)-num(d.paid))])),tr(['<b>'+t('owedMe')+'</b>','',`<b>${fm(r.dt.in)}</b>`])+tr(['<b>'+t('iOwe')+'</b>','',`<b>${fm(r.dt.out)}</b>`])):`<p class="mute">${t('noDebts')}</p>`}`;
+}
+const REP_CSS=`:root{--fill:#0f6b5c;--brand:#0f6b5c;--green:#1b8f4c;--red:#cf3434;--amber:#e6a118;--orange:#de7a14;--ink:#13201b}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#13201b;margin:0 auto;padding:20px;max-width:960px;background:#fff}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:3px solid #0f6b5c;padding-bottom:10px;margin-bottom:14px}.rt1{font-size:22px;font-weight:800;color:#0f6b5c}
+.mute{color:#5d6c66}.small{font-size:13px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:10px}
+.card{border:1px solid #e2e8e5;border-left:4px solid var(--c);border-radius:10px;padding:10px 12px}.card .k{font-size:12px;color:#5d6c66}.card .v{font-size:19px;font-weight:700}.card .s{font-size:12px;color:#5d6c66}
+h3{font-size:16px;margin:20px 0 6px}table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;color:#5d6c66;text-align:left;padding:7px;border-bottom:1px solid #cfd8d4;background:#f2f5f4}
+td{padding:7px;border-bottom:1px solid #e2e8e5}.n{text-align:right;white-space:nowrap}.pos{color:#1b8f4c}.neg{color:#cf3434}tfoot td{border-top:2px solid #13201b}.scroll{overflow-x:auto}`;
+const repName=r=>'MaliTrack-ripoti-'+r.a+'_'+r.b;
+const repDoc=r=>`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(repName(r))}</title><style>${REP_CSS}</style></head><body>${repHTML(r)}</body></html>`;
+function repText(r){
+  const m=meta(),o=[`*MaliTrack — ${m.biz}*`,`${t('repFor')} ${fd(r.a)} – ${fd(r.b)}`,''];
+  if(r.cs.length)o.push(`${t('endCap')}: ${fm(r.end)}`,`${t('growthP')}: ${fs(r.growth)}`,`${t('mComm')}: ${fm(r.comm)}`,`${t('mExp')}: ${fm(r.exp)}`,`${t('mNet')}: ${fm(r.comm-r.exp)}`,`${t('mDiff')}: ${fm(r.diff)} (${diffLabel(r.diff)})`,'');
+  o.push(`${t('txCount')}: ${r.tx.length} (${fm(r.txVal)})`);r.bt.filter(x=>x.n).forEach(x=>o.push(`• ${t('ty_'+x.k)}: ${x.n} · ${fm(x.v)}`));
+  if(r.txComm)o.push(`${t('commEarned')}: ${fm(r.txComm)}`);
+  o.push('',`${t('owedMe')}: ${fm(r.dt.in)}`,`${t('iOwe')}: ${fm(r.dt.out)}`);return o.join('\n');
+}
+function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{let x=v??'';if(typeof x==='string'&&/^[=+\-@\t\r]/.test(x))x="'"+x;x=String(x);return /[",\n\r;]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(',')).join('\r\n')}
+function repCSV(r){
+  const m=meta(),acc=x=>x.type==='move'?accName(x.from)+' -> '+accName(x.to):accName(x.net),rows=[['MaliTrack',m.biz],[t('repFor'),r.a,r.b],[]];
+  rows.push([t('closingsH')],[t('date'),t('cap'),t('change'),t('comm'),t('mExp'),t('diff')]);r.cs.forEach(x=>rows.push([x.c.date,x.mtaji,x.change,num(x.c.comm),num(x.c.exp),x.diff]));
+  rows.push([t('totalR'),'','',r.comm,r.exp,r.diff],[],[t('txByType')],[t('txType'),t('count'),t('amount'),t('commS')]);r.bt.filter(x=>x.n).forEach(x=>rows.push([t('ty_'+x.k),x.n,x.v,x.c]));
+  rows.push([],[t('floatByNet')],[t('net'),t('inF'),t('outF')]);r.bn.forEach(x=>rows.push([x.name,x.in,x.out]));
+  rows.push([],[t('allTx')],[t('date'),t('time'),t('txType'),t('net'),t('cphone'),t('name'),'Ref',t('amount'),t('commS')]);
+  r.tx.forEach(x=>rows.push([x.date,x.time,t('ty_'+x.type),acc(x),x.phone||'',x.name||'',x.ref||'',num(x.amount),num(x.comm)]));
+  rows.push([],[t('openDebtsH')],[t('name'),t('type'),t('phone'),t('bal')]);r.debts.forEach(d=>rows.push([d.name,d.type==='out'?t('iOwe'):t('owedMe'),d.phone||'',num(d.amount)-num(d.paid)]));
+  return csv(rows);
+}
+function vReport(){
+  const r=repData(repA,repB),P=[['today','pToday'],['yday','pYday'],['week','pWeek'],['month','pMonth'],['lmonth','pLMonth']];
+  return `<div class="vh noprint"><h1>${t('repTitle')}</h1></div>
+  <div class="panel noprint"><div class="tabs">${P.map(p=>`<button data-act="repPreset" data-id="${p[0]}">${t(p[1])}</button>`).join('')}</div>
+  <div class="fg"><label class="f">${t('fromD')}<input type="date" id="repA" value="${esc(repA)}" max="${today()}"></label><label class="f">${t('toD')}<input type="date" id="repB" value="${esc(repB)}" max="${today()}"></label></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn pri" data-act="repWa">${t('shareWa')}</button><button class="btn" data-act="repShare">${t('share')}</button><button class="btn" data-act="repHtml">${t('dlHtml')}</button><button class="btn" data-act="repCsv">${t('dlCsv')}</button><button class="btn" data-act="repPrint">${t('dlPdf')}</button><button class="btn" data-act="repCopy">${t('copyTxt')}</button></div></div>
+  <div class="panel">${repHTML(r)}</div>`;
+}
+/* ---------- files, sharing, backup, PIN ---------- */
+function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const wa=txt=>{const u='https://wa.me/?text='+encodeURIComponent(txt);if(!window.open(u,'_blank'))location.href=u};
+function copyText(txt){const ok=()=>toast(t('copied'));const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb()}
+async function shareRep(r){
+  const txt=repText(r);
+  try{const f=new File([repDoc(r)],repName(r)+'.html',{type:'text/html'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:repName(r),text:txt});return}
+    if(navigator.share){await navigator.share({title:repName(r),text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  copyText(txt);
+}
+function closeText(c){
+  const m=meta(),r=calc(c,closings()),o=[`*MaliTrack — ${m.biz}*`,`${t('closeTitle')}: ${fd(c.date)}`,''];
+  m.nets.forEach(n=>o.push(`${n.name}: ${fm((c.floats||{})[n.id])}`));
+  o.push(`${t('cash')}: ${fm(c.cash)}`,`${t('owedMe')}: ${fm(c.owedToMe)}`,`${t('iOwe')}: ${fm(c.iOwe)}`,'',`*${t('cap')}: ${fm(r.mtaji)}*`,`${t('comm')}: ${fm(c.comm)}`,`${t('exp')}: ${fm(c.exp)}`);
+  if(r.prev)o.push(`${t('expected')}: ${fm(r.expected)}`,`*${t('diff')}: ${fm(r.diff)}* (${diffLabel(r.diff)})`);
+  if(c.note)o.push(`${t('note')}: ${c.note}`);return o.join('\n');
+}
+const lastBk=()=>{try{return localStorage.getItem('mt_lastbk')||''}catch(e){return''}};
+const needBk=()=>{if(!Object.keys(S.closings).length&&!Object.keys(S.tx).length)return false;const l=lastBk();return !l||l<addDays(today(),-7)};
+function backup(){
+  dl('MaliTrack-nakala-'+today()+'.json',JSON.stringify({app:'MaliTrack',v:1,exportedAt:new Date().toISOString(),data:{meta:S.meta,closings:S.closings,debts:S.debts,tx:S.tx}}),'application/json');
+  try{localStorage.setItem('mt_lastbk',today())}catch(e){}toast(t('bkDone'));render();
+}
+function restore(file){
+  const fr=new FileReader();
+  fr.onload=()=>{let j=null;try{j=JSON.parse(fr.result)}catch(e){}
+    const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},isD=k=>/^\d{4}-\d{2}-\d{2}$/.test(k);
+    if(!j||j.app!=='MaliTrack'||!j.data||typeof j.data!=='object'){toast(t('badFile'));return}
+    confirmBox(t('confRestore'),()=>{
+      const d=j.data,cl={},tx={},de={};
+      Object.entries(obj(d.closings)).forEach(([k,v])=>{if(isD(k)&&v&&typeof v==='object'){v.date=k;cl[k]=v}});
+      Object.entries(obj(d.tx)).forEach(([k,v])=>{if(isD(k)&&v&&Array.isArray(v.list))tx[k]={date:k,list:v.list.filter(x=>x&&TYPES.includes(x.type))}});
+      Object.entries(obj(d.debts)).forEach(([k,v])=>{if(/^[A-Za-z0-9_-]{1,40}$/.test(k)&&v&&typeof v==='object')de[k]=v});
+      const mt=d.meta&&typeof d.meta==='object'?d.meta:null;if(mt){if(!Array.isArray(mt.nets))delete mt.nets;if(!Array.isArray(mt.tasks))delete mt.tasks}
+      if(db){['closings','debts','tx'].forEach(c=>Object.keys(S[c]).forEach(k=>del(c,k)))}
+      S={meta:mt,closings:cl,debts:de,tx};
+      if(db){if(mt)put('biz','meta',mt);[['closings',cl],['debts',de],['tx',tx]].forEach(([c,o])=>Object.entries(o).forEach(([k,v])=>put(c,k,v)))}else saveLocal();
+      draft=null;txDraft=null;render();toast(t('restored'));
+    })};
+  fr.readAsText(file);
+}
+const hasPin=()=>{try{return !!localStorage.getItem('mt_pin')}catch(e){return false}};
+async function hashPin(p){try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('malitrack:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h=5381;for(const ch of 'malitrack:'+p)h=((h*33)^ch.charCodeAt(0))>>>0;return 'd'+h}
+function lockApp(){$('lockMsg').textContent=t('enterPin');$('lockBtn').textContent=t('unlock');$('lock').classList.add('on');closeModal();setTimeout(()=>$('lockPin').focus(),50)}
+const VIEWS={dash:vDash,summary:vSummary,close:vClose,debts:vDebts,history:vHistory,tx:vTx,txs:vTxs,bal:vBal,report:vReport,tasks:vTasks,me:vMe};
+const NAV=[['dash','nav_dash'],['summary','nav_summary'],['close','nav_close'],['debts','nav_debts'],['history','nav_history'],['report','nav_report'],0,['tx','nav_tx'],['txs','nav_txs'],['bal','nav_bal'],['tasks','nav_tasks'],['me','nav_me']];
+const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'summary'};
+function render(){
+  const v=cur(),m=meta();document.documentElement.lang=lang;
+  $('side').innerHTML=NAV.map(n=>n?`<a href="#${n[0]}" class="${n[0]===v?'on':''}">${t(n[1])}</a>`:'<hr>').join('')+(hasPin()?`<a href="#" data-act="lockNow">${t('lockNow')}</a>`:'')+'<div class="ver">MaliTrack v1.2.0</div>';
+  $('hBiz').textContent=m.biz;$('hName').textContent=m.owner;$('hRole').textContent=m.role;
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  $('view').innerHTML=(note?`<div class="note">${esc(note)}</div>`:'')+(mode==='loading'?`<div class="panel empty mute">${t('loading')}</div>`:VIEWS[v]());
+}
+
+/* ---------- modal & toast ---------- */
+let confirmFn=null,tt;
+const openModal=h=>{$('mbox').innerHTML=h;$('modal').classList.add('on');const f=$('mbox').querySelector('input,button');f&&f.focus()};
+const closeModal=()=>{$('modal').classList.remove('on');$('mbox').innerHTML=''};
+const confirmBox=(msg,fn)=>{confirmFn=fn;openModal(`<p style="margin-top:0">${esc(msg)}</p><div class="acts"><button class="btn" data-act="closeModal">${t('cancel')}</button><button class="btn pri" data-act="okConfirm">${t('ok')}</button></div>`)};
+function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function closeDetail(id){
+  const c=S.closings[id];if(!c)return;const m=meta(),r=calc(c,closings());
+  openModal(`<h2>${fd(c.date)}</h2>${m.nets.map(n=>row(esc(n.name),fm((c.floats||{})[n.id]))).join('')}${row(t('cash'),fm(c.cash))}${row(t('owedMe'),fm(c.owedToMe))}${row(t('iOwe'),fm(c.iOwe))}
+  ${row('<b>'+t('cap')+'</b>',fm(r.mtaji))}${row(t('comm'),fm(c.comm))}${row(t('exp'),fm(c.exp))}${row(t('capIn'),fm(c.capIn))}${row(t('capOut'),fm(c.capOut))}
+  ${r.prev?row(t('expected'),fm(r.expected))+row(t('diff')+' — '+diffLabel(r.diff),fm(r.diff),cls(r.diff)):''}${c.note?row(t('note'),esc(c.note)):''}${c.by?row(t('by'),esc(c.by)):''}
+  <div class="acts" style="margin-top:14px"><button class="btn" data-act="closeModal">${t('close')}</button><button class="btn" data-act="waClose" data-id="${esc(c.date)}">${t('shareWa')}</button><button class="btn pri" data-act="editClose" data-id="${esc(c.date)}">${t('edit')}</button></div>`);
+}
+
+/* ---------- sample data ---------- */
+function loadSample(){
+  const d0=today(),d1=addDays(d0,-1),d2=addDays(d0,-2),f0={mpesa:520000,mixx:300000,airtel:200000,halo:100000,crdb:1000000,nmb:800000};
+  const m=Object.assign(meta(),{tasks:meta().tasks.concat([{id:uid(),text:'Kununua float ya M-Pesa kabla ya saa 4 asubuhi',due:d0,done:false},{id:uid(),text:'Kumkumbusha Asha kulipa deni',due:addDays(d0,2),done:false}])});
+  put('biz','meta',m);
+  put('closings',d2,{date:d2,floats:Object.assign({},f0,{mpesa:550000}),cash:400000,owedToMe:50000,iOwe:20000,comm:15000,exp:0,capIn:0,capOut:0,note:'',by:m.owner});
+  put('closings',d1,{date:d1,floats:f0,cash:400000,owedToMe:50000,iOwe:20000,comm:0,exp:20000,capIn:0,capOut:0,note:'Matumizi: chakula na usafiri',by:m.owner});
+  put('debts',uid(),{name:'Asha Mussa',phone:'0712 000 111',type:'in',amount:50000,paid:0,date:d2,note:'Alichukua cash, atalipa Ijumaa'});
+  put('debts',uid(),{name:'Wakala Bakari',phone:'',type:'out',amount:20000,paid:0,date:d1,note:'Nilikopa float ya M-Pesa'});
+  const x=(time,type,net,amount,phone,comm)=>({id:uid(),time,type,net,amount,phone,name:'',ref:'',comm,by:m.owner});
+  put('tx',d0,{date:d0,list:[x('08:12','wd','mpesa',100000,'0754 123 456',1000),x('08:40','dep','mpesa',50000,'0767 222 333',400),x('09:05','air','mpesa',5000,'0745 888 111',300),
+    x('09:30','bun','mixx',10000,'0715 444 555',500),x('10:15','wd','airtel',30000,'0688 777 999',600),{id:uid(),time:'10:45',type:'move',from:'cash',to:'halo',amount:50000,ref:'',comm:0,by:m.owner}]});
+  toast(t('sampleNote'));
+}
+
+/* ---------- events ---------- */
+function go(v){closeModal();document.body.classList.remove('nav-open');if(location.hash.slice(1)===v)render();else location.hash=v}
+addEventListener('hashchange',()=>{document.body.classList.remove('nav-open');render();scrollTo(0,0)});
+document.addEventListener('click',e=>{
+  if(e.target.closest('.side a'))document.body.classList.remove('nav-open');
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,m=clone(meta());
+  if(a!=='toggleTask'&&b.tagName!=='INPUT')e.preventDefault();
+  switch(a){
+  case'menu':document.body.classList.toggle('nav-open');break;
+  case'lang':lang=b.dataset.l;try{localStorage.setItem('mt_lang',lang)}catch(_){}render();break;
+  case'go':if(b.dataset.date){closeDate=b.dataset.date;draft=null}go(b.dataset.to);break;
+  case'closeModal':closeModal();break;
+  case'okConfirm':{const f=confirmFn;confirmFn=null;closeModal();f&&f();break}
+  case'sample':confirmBox(t('confSample'),loadSample);break;
+  case'viewClose':closeDetail(id);break;
+  case'editClose':closeDate=id;draft=null;go('close');break;
+  case'delClose':confirmBox(t('confDel'),()=>{del('closings',id);toast(t('deleted'))});break;
+  case'debtTab':debtTab=id;render();break;
+  case'pay':{const d=S.debts[id];openModal(`<form id="payForm" data-id="${esc(id)}"><h2>${t('payTitle')} — ${esc(d.name)}</h2><p class="mute">${t('bal')}: ${fm(num(d.amount)-num(d.paid))}</p><label class="f">${t('amount')}<input name="amount" inputmode="numeric" required value="${num(d.amount)-num(d.paid)}"></label><div class="acts" style="margin-top:14px"><button type="button" class="btn" data-act="closeModal">${t('cancel')}</button><button class="btn pri">${t('pay')}</button></div></form>`);break}
+  case'delDebt':confirmBox(t('confDel'),()=>{del('debts',id);toast(t('deleted'))});break;
+  case'waClose':{const c=S.closings[id];if(c)wa(closeText(c));break}
+  case'backup':backup();break;
+  case'lockNow':lockApp();break;
+  case'rmPin':confirmBox(t('rmPin')+'?',()=>{try{localStorage.removeItem('mt_pin')}catch(_){}toast(t('pinRm'));render()});break;
+  case'repPreset':{const d=new Date(),y=d.getFullYear(),mo=d.getMonth();
+    if(id==='today')repA=repB=today();else if(id==='yday')repA=repB=addDays(today(),-1);else if(id==='week'){repA=addDays(today(),-6);repB=today()}
+    else if(id==='month'){repA=today().slice(0,8)+'01';repB=today()}else if(id==='lmonth'){repA=iso(new Date(y,mo-1,1));repB=iso(new Date(y,mo,0))}render();break}
+  case'repWa':wa(repText(repData(repA,repB)));break;
+  case'repShare':shareRep(repData(repA,repB));break;
+  case'repHtml':{const r=repData(repA,repB);dl(repName(r)+'.html',repDoc(r),'text/html');break}
+  case'repCsv':{const r=repData(repA,repB);dl(repName(r)+'.csv',repCSV(r),'text/csv;charset=utf-8');break}
+  case'repPrint':try{window.print()}catch(_){}break;
+  case'repCopy':copyText(repText(repData(repA,repB)));break;
+  case'txType':txD().type=id;render();break;
+  case'delTx':{const dd=b.dataset.date||txDate;confirmBox(t('confDel'),()=>{const doc=clone(S.tx[dd]);if(!doc)return;doc.list=doc.list.filter(x=>x.id!==id);put('tx',dd,doc);toast(t('deleted'))});break}
+  case'toggleTask':{const x=m.tasks.find(k=>k.id===id);if(x){x.done=!x.done;put('biz','meta',m)}break}
+  case'delTask':m.tasks=m.tasks.filter(k=>k.id!==id);put('biz','meta',m);break;
+  case'delNet':confirmBox(t('confDel'),()=>{m.nets=m.nets.filter(n=>n.id!==id);put('biz','meta',m)});break;
+  case'clearAll':confirmBox(t('confClear'),()=>{Object.keys(S.closings).forEach(k=>del('closings',k));Object.keys(S.debts).forEach(k=>del('debts',k));Object.keys(S.tx).forEach(k=>del('tx',k));del('biz','meta');txDraft=null;draft=null;toast(t('deleted'))});break;
+  }
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),m=clone(meta());
+  switch(f.id){
+  case'closeForm':{const d=clone(draft);delete d.fresh;d.by=m.owner;d.savedAt=new Date().toISOString();put('closings',d.date,d);draft=null;toast(t('saved'));go('summary');break}
+  case'debtForm':if(!v.name.trim()||!num(v.amount)){toast(t('need'));break}put('debts',uid(),{name:v.name.trim(),phone:v.phone.trim(),type:v.type,amount:num(v.amount),paid:0,date:v.date||today(),note:v.note.trim()});toast(t('saved'));break;
+  case'payForm':{const id=f.dataset.id,d=clone(S.debts[id]);if(!d)break;d.paid=Math.min(num(d.amount),num(d.paid)+num(v.amount));d.payments=(d.payments||[]).concat([{date:today(),amount:num(v.amount)}]);closeModal();put('debts',id,d);toast(t('saved'));break}
+  case'txForm':{const d=txD(),a=num(d.amount);if(a<=0){toast(t('needAmt'));break}if(d.type==='move'&&d.from===d.to){toast(t('sameAcc'));break}
+    const x={id:uid(),time:hhmm(),type:d.type,amount:a,ref:d.ref.trim(),by:m.owner};
+    if(d.type==='move')Object.assign(x,{from:d.from,to:d.to,comm:0});else Object.assign(x,{net:d.net,phone:d.phone.trim(),name:d.name.trim(),comm:num(d.comm)});
+    const day=today(),doc=clone(S.tx[day]||{date:day,list:[]});doc.list.push(x);Object.assign(txDraft,{amount:'',phone:'',name:'',ref:'',comm:''});put('tx',day,doc);toast(t('txSaved'));break}
+  case'pinForm':{const p1=String(v.p1||''),p2=String(v.p2||'');if(!/^\d{4,6}$/.test(p1)||p1!==p2){toast(t('pinBad'));break}
+    hashPin(p1).then(h=>{try{localStorage.setItem('mt_pin',h)}catch(_){}toast(t('pinSet'));render()});break}
+  case'lockForm':{const p=String(v.pin||'');hashPin(p).then(h=>{let s0='';try{s0=localStorage.getItem('mt_pin')||''}catch(_){}
+    if(h===s0){$('lock').classList.remove('on');$('lockPin').value='';render()}else{$('lockPin').value='';$('lockMsg').textContent=t('wrongPin')}});break}
+  case'taskForm':m.tasks.push({id:uid(),text:v.text.trim(),due:v.due||'',done:false});put('biz','meta',m);break;
+  case'meForm':Object.assign(m,{biz:v.biz.trim()||'Wakala',owner:v.owner.trim(),role:v.role.trim()});put('biz','meta',m);toast(t('saved'));break;
+  case'netForm':{const base=v.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,20)||'net';m.nets.push({id:base+'-'+uid().slice(-4),name:v.name.trim()});put('biz','meta',m);break}
+  }
+});
+document.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.f;
+  if(k&&draft){if(k.startsWith('fl:'))draft.floats[k.slice(3)]=num(el.value);else if(k==='note')draft.note=el.value;else draft[k]=num(el.value);$('closeRes').innerHTML=closeRes();return}
+  if(el.id==='txSearch'){txQ=el.value;$('txList').innerHTML=txListHTML();return}
+  if(el.dataset.t){txD()[el.dataset.t]=el.value;const f=$('txEff');if(f)f.innerHTML=txEffHTML()}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='closeDate'&&el.value){closeDate=el.value;draft=null;render()}
+  if(el.id==='txDate'&&el.value){txDate=el.value;render()}
+  if(el.id==='repA'&&el.value){repA=el.value;render()}
+  if(el.id==='repB'&&el.value){repB=el.value;render()}
+  if(el.id==='restoreFile'&&el.files&&el.files[0]){restore(el.files[0]);el.value=''}
+  if(el.dataset.netmin){const m=clone(meta()),n=m.nets.find(x=>x.id===el.dataset.netmin);if(n&&num(n.min)!==num(el.value)){n.min=num(el.value);put('biz','meta',m);toast(t('saved'))}}
+  if(el.id==='histMonth'){histMonth=el.value;render()}
+  if(el.dataset.net){const m=clone(meta()),n=m.nets.find(x=>x.id===el.dataset.net);if(n&&el.value.trim()&&n.name!==el.value.trim()){n.name=el.value.trim();put('biz','meta',m);toast(t('saved'))}}
+});
+if(hasPin())lockApp();
+boot();
+}
+</script>
+</body>
+</html>
