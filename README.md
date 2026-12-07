@@ -37,6 +37,7 @@ Unaweza kuanzisha ujenzi mwenyewe pia: **Actions → Jenga APK ya Android → Ru
 - PWA na APK ni app mbili tofauti, na kila moja ina data yake.
 - **Pakua nakala mara kwa mara**: *Wasifu Wangu → Pakua nakala*. Ukibadilisha simu, tumia *Rudisha kutoka nakala*.
 - Kabla ya kusasisha APK, pakua nakala kwanza.
+- APK za kabla ya v1.4.5 zilikuwa na saini tofauti. Kama una mojawapo, pakua nakala, futa app ya zamani, sakinisha mpya, kisha rudisha nakala. Hili ni la mara moja tu.
 
 ## Kubadilisha app
 

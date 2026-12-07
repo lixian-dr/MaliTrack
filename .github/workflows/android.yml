@@ -48,17 +48,21 @@ jobs:
       - name: Sync
         run: npx cap sync android
 
-      - name: Ufunguo wa kusaini (ili masasisho yaingie juu ya app iliyopo)
-        run: |
-          mkdir -p ~/.android
-          base64 -d .github/signing/debug.keystore.b64 > ~/.android/debug.keystore
-
       - name: Jenga APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../MaliTrack-Wakala.apk
+
+      - name: Saini APK kwa ufunguo wa kudumu (ili masasisho yaingie juu ya app iliyopo)
+        run: |
+          base64 -d .github/signing/debug.keystore.b64 > signing.keystore
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" sign --ks signing.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android \
+            --out MaliTrack-Wakala.apk android/app/build/outputs/apk/debug/app-debug.apk
+          "$BT/apksigner" verify --print-certs MaliTrack-Wakala.apk | tee certs.txt
+          grep -qi "SHA-256 digest: 736749fc98721bbd73796c855a988bd59ede36cd7b947b6f290134931f82f7e7" certs.txt
+          rm signing.keystore
 
       - uses: actions/upload-artifact@v4
         with:
@@ -72,5 +76,5 @@ jobs:
           name: MaliTrack Wakala v1.4.${{ github.run_number }}
           body: |
             Pakua **MaliTrack-Wakala.apk** hapa chini na uisakinishe kwenye simu ya Android.
-            Kabla ya kusasisha, pakua nakala (Wasifu Wangu → Pakua nakala).
+            Kabla ya kusasisha, pakua nakala (Wasifu Wangu → Pakua nakala). Kuanzia v1.4.5 APK zote zina saini moja, kwa hiyo zinasakinishwa juu ya iliyopo.
           files: MaliTrack-Wakala.apk
