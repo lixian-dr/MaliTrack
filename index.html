@@ -163,7 +163,7 @@ table{font-size:13.5px}
 <div class="lock" id="lock"><form id="lockForm" class="lockbox"><div class="logo" style="width:48px;height:48px;font-size:24px">M</div><h2 style="margin:0">MaliTrack</h2><span class="small mute" style="margin-top:-8px">by Innovista Prime</span><p id="lockMsg" class="mute" style="margin:0"></p><input id="lockPin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN"><button class="btn pri" id="lockBtn" style="width:100%"></button></form></div>
 <script>
 {
-const BRAND={name:'Innovista Prime',wa:'0692219480',waIntl:'255692219480'},VER='1.4.0';
+const BRAND={name:'Innovista Prime',wa:'0692219480',waIntl:'255692219480'},VER='1.4.1',BUILD=0,YEAR=2027;
 const L={
 nav_dash:['Dashibodi','Dashboard'],nav_summary:['Muhtasari wa Wakala','Agent summary'],nav_close:['Funga Hesabu (Kila Siku)','Daily closing'],
 nav_debts:['Daftari la Madeni','Debt ledger'],nav_history:['Historia ya Hesabu','Closing history'],nav_pos:['Mauzo Mapya (POS)','New sale (POS)'],
@@ -217,6 +217,7 @@ aboutApp:['MaliTrack ni mfumo wa hesabu za wakala wa miamala ya simu: kuweka, ku
 madeBy:['Imetengenezwa na','Made by'],ipText:['Innovista Prime inatengeneza mifumo ya kidijitali kama MaliTrack, na inatoa notisi, maazimio ya kazi (schemes of work) na maandalio ya somo kwa walimu.','Innovista Prime builds digital systems like MaliTrack and provides notes, schemes of work and lesson plans for teachers.'],
 ipHelp:['Unahitaji msaada, mafunzo au mfumo wako mwenyewe? Wasiliana nasi.','Need help, training or a system of your own? Get in touch.'],ipWa:['WhatsApp Innovista Prime','WhatsApp Innovista Prime'],
 version:['Toleo','Version'],rights:['Haki zote zimehifadhiwa','All rights reserved'],ipMsg:['Habari Innovista Prime, nahitaji msaada kuhusu MaliTrack Wakala.','Hello Innovista Prime, I need help with MaliTrack Wakala.'],
+apkUpd:['Toleo jipya la app (APK) lipo:','A new app version (APK) is available:'],apkBtn:['Pakua toleo jipya','Download update'],
 install:['Sakinisha MaliTrack kama app kwenye simu hii — inafanya kazi hata bila intaneti.','Install MaliTrack as an app on this phone — it works offline too.'],installBtn:['Sakinisha app','Install app'],
 upd:['Toleo jipya la MaliTrack lipo.','A new version of MaliTrack is available.'],updBtn:['Sasisha sasa','Update now'],
 nav_report:['Ripoti','Reports'],repTitle:['Ripoti','Reports'],pToday:['Leo','Today'],pYday:['Jana','Yesterday'],pWeek:['Siku 7','Last 7 days'],pMonth:['Mwezi huu','This month'],pLMonth:['Mwezi uliopita','Last month'],
@@ -334,6 +335,7 @@ function vDash(){
   ${S.closings[td]?'':`<div class="alert"><span>${t('notClosed')}</span><button class="btn sm pri" data-act="go" data-to="close" data-date="${td}">${t('startClose')}</button></div>`}
   ${lowN.length?`<div class="alert"><span>${t('lowF')}: <b>${esc(lowN.join(', '))}</b></span><button class="btn sm" data-act="go" data-to="tx">${t('newTx')}</button></div>`:''}
   ${bip?`<div class="alert"><span>${t('install')}</span><button class="btn sm pri" data-act="install">${t('installBtn')}</button></div>`:''}
+  ${apkUpd?`<div class="alert"><span>${t('apkUpd')} <b>${esc(apkUpd.tag)}</b></span><button class="btn sm pri" data-act="apkUpd">${t('apkBtn')}</button></div>`:''}
   ${swWait?`<div class="alert"><span>${t('upd')}</span><button class="btn sm pri" data-act="swUpd">${t('updBtn')}</button></div>`:''}
   ${needBk()?`<div class="alert"><span>${t('bkRemind')}</span><button class="btn sm pri" data-act="backup">${t('backup')}</button></div>`:''}
   ${neg.length?`<div class="alert"><span class="neg">${t('negWarn')}: ${esc(neg.join(', '))}</span><button class="btn sm" data-act="go" data-to="bal">${t('nav_bal')}</button></div>`:''}
@@ -617,11 +619,11 @@ async function hashPin(p){try{if(window.crypto&&crypto.subtle){const b=await cry
 function lockApp(){$('lockMsg').textContent=t('enterPin');$('lockBtn').textContent=t('unlock');$('lock').classList.add('on');closeModal();setTimeout(()=>$('lockPin').focus(),50)}
 function vAbout(){
   return `<div class="vh"><h1>${t('aboutTitle')}</h1></div>
-  <div class="panel"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="logo" style="width:44px;height:44px;font-size:22px">M</div><div><b style="font-size:18px">MaliTrack Wakala</b><div class="small mute">${t('version')} ${VER}</div></div></div><p style="margin:0">${t('aboutApp')}</p></div>
+  <div class="panel"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="logo" style="width:44px;height:44px;font-size:22px">M</div><div><b style="font-size:18px">MaliTrack Wakala</b><div class="small mute">${t('version')} ${VER}${BUILD?' · build '+BUILD:''}</div></div></div><p style="margin:0">${t('aboutApp')}</p></div>
   <div class="ip"><div class="small" style="color:#e5e5e5">${t('madeBy')}</div><div style="display:flex;gap:12px;align-items:center"><span class="ipmark">IP</span><span class="wm">${BRAND.name}</span></div>
   <p>${t('ipText')}</p><p>${t('ipHelp')}</p><p><b>WhatsApp:</b> ${BRAND.wa}</p>
   <button class="btn" data-act="ipWa">${t('ipWa')}</button></div>
-  <p class="credit">© ${new Date().getFullYear()} ${BRAND.name} · ${t('rights')}</p>`;
+  <p class="credit">© ${YEAR} ${BRAND.name} · ${t('rights')}</p>`;
 }
 const VIEWS={dash:vDash,summary:vSummary,close:vClose,debts:vDebts,history:vHistory,tx:vTx,txs:vTxs,bal:vBal,report:vReport,tasks:vTasks,me:vMe,about:vAbout};
 const NAV=[['dash','nav_dash'],['summary','nav_summary'],['close','nav_close'],['debts','nav_debts'],['history','nav_history'],['report','nav_report'],0,['tx','nav_tx'],['txs','nav_txs'],['bal','nav_bal'],['tasks','nav_tasks'],['me','nav_me'],['about','nav_about']];
@@ -687,6 +689,7 @@ document.addEventListener('click',e=>{
   case'delDebt':confirmBox(t('confDel'),()=>{del('debts',id);toast(t('deleted'))});break;
   case'waClose':{const c=S.closings[id];if(c)wa(closeText(c));break}
   case'backup':backup();break;
+  case'apkUpd':if(apkUpd)location.href=apkUpd.url;break;
   case'ipWa':{const u='https://wa.me/'+BRAND.waIntl+'?text='+encodeURIComponent(t('ipMsg'));if(CAP||!window.open(u,'_blank'))location.href=u;break}
   case'install':if(bip){bip.prompt();bip.userChoice.finally(()=>{bip=null;render()})}break;
   case'swUpd':if(swWait){swWait.postMessage('skip');swWait=null}break;
@@ -756,8 +759,14 @@ if('serviceWorker' in navigator&&!CAP&&location.protocol==='https:'){
     reg.addEventListener('updatefound',()=>watch(reg.installing));
   }).catch(()=>{});
 }
+let apkUpd=null;
+function checkApk(){if(!CAP||!BUILD||!window.fetch)return;
+  fetch('https://api.github.com/repos/lixian-dr/MaliTrack/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||typeof j.html_url!=='string'||!j.html_url.startsWith('https://github.com/lixian-dr/MaliTrack/'))return;
+    const m=/(\d+)$/.exec(String(j.tag_name||''));if(m&&+m[1]>BUILD){apkUpd={url:j.html_url,tag:String(j.tag_name)};render()}}).catch(()=>{})}
 if(hasPin())lockApp();
 boot();
+checkApk();
 }
 </script>
 </body>

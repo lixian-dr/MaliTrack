@@ -1,5 +1,5 @@
 // MaliTrack service worker — app works offline; new versions download in the background.
-const CACHE = 'malitrack-v1.4.0';
+const CACHE = 'malitrack-v1.4.1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
 
 self.addEventListener('install', e => {

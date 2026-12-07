@@ -58,4 +58,4 @@ package.json, capacitor.config.json   Mipangilio ya Capacitor (Android)
 
 ---
 
-© 2026 Innovista Prime. Haki zote zimehifadhiwa.
+© 2027 Innovista Prime. Haki zote zimehifadhiwa.
