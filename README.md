@@ -1,5 +1,7 @@
 # MaliTrack Wakala
 
+**Imetengenezwa na Innovista Prime** · WhatsApp 0692219480
+
 Mfumo wa hesabu za **wakala wa miamala ya simu**. Unarekodi kuweka, kutoa, vocha, vifurushi na uhamisho wa float. Unafunga hesabu kila siku, unaweka daftari la madeni, na unatoa ripoti za kushiriki kwa WhatsApp, Excel au PDF.
 
 App hii inapatikana kwa njia mbili:
@@ -53,3 +55,7 @@ package.json, capacitor.config.json   Mipangilio ya Capacitor (Android)
 ```
 
 > **Kuhusu ufunguo wa kusaini:** `.github/signing/debug.keystore.b64` unaruhusu kila APK mpya isakinishwe juu ya ile ya zamani bila kufuta data. Repo ikiwa ya umma (public), mtu yeyote anaweza kuuona. Kwa hiyo sakinisha APK kutoka **Releases za repo hii tu**. Kabla ya kuiweka app kwenye Play Store, tengeneza ufunguo wa siri (release keystore).
+
+---
+
+© 2026 Innovista Prime. Haki zote zimehifadhiwa.

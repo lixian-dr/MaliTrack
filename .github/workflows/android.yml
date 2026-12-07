@@ -66,8 +66,8 @@ jobs:
       - name: Weka APK kwenye Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.${{ github.run_number }}
-          name: MaliTrack Wakala v1.3.${{ github.run_number }}
+          tag_name: v1.4.${{ github.run_number }}
+          name: MaliTrack Wakala v1.4.${{ github.run_number }}
           body: |
             Pakua **MaliTrack-Wakala.apk** hapa chini na uisakinishe kwenye simu ya Android.
             Kabla ya kusasisha, pakua nakala (Wasifu Wangu → Pakua nakala).

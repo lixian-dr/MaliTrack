@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MaliTrack Wakala</title>
 <meta name="theme-color" content="#0f6b5c">
-<meta name="description" content="MaliTrack — mfumo wa hesabu za wakala wa miamala ya simu">
+<meta name="description" content="MaliTrack — mfumo wa hesabu za wakala wa miamala ya simu, umetengenezwa na Innovista Prime">
+<meta name="author" content="Innovista Prime">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, trustworthy cash book for a Tanzanian mobile-money agent (wakala)
    IDEA: the agent's daily daftari — balances counted, compared to yesterday, gaps flagged
@@ -32,7 +33,7 @@ h1{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0;text-wrap:balance}
 h2{font-size:17px;margin:0 0 10px}
 .top{position:sticky;top:0;z-index:40;height:56px;background:var(--top);color:#fff;display:flex;align-items:center;gap:10px;padding:0 max(14px,2vw)}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--yel);color:#3a2900;font-weight:800;display:grid;place-items:center;flex:none}
-.brandname{font-weight:700;font-size:18px;margin-right:auto;white-space:nowrap}
+.brandname{font-weight:700;font-size:18px;line-height:1.05;margin-right:auto;white-space:nowrap}
 .menu{display:none;width:44px;height:44px;border:0;background:transparent;color:#fff;border-radius:10px;cursor:pointer;place-items:center}
 .chip{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
 .lang{display:flex;gap:2px}
@@ -45,7 +46,14 @@ h2{font-size:17px;margin:0 0 10px}
 .side a:hover{background:var(--soft)}
 .side a.on{background:var(--fill);color:#fff;font-weight:600}
 .side hr{border:0;border-top:1px solid var(--line);margin:10px 4px}
-.side .ver{margin-top:auto;padding:12px;font-size:13px;color:var(--mute)}
+.side .ver{margin-top:auto;padding:12px;font-size:13px;color:var(--mute);line-height:1.4}
+.side .ver a{display:inline;min-height:0;padding:0;color:var(--ink);font-weight:600}
+.by{font:700 11px/1 Montserrat,Inter,sans-serif;opacity:.85;display:block;margin-top:2px;letter-spacing:.02em}
+.ip{--ipb:#1D3557;background:var(--ipb);color:#fff;border-radius:14px;padding:clamp(18px,3vw,28px);display:grid;gap:10px;margin-bottom:18px}
+.ip .wm{font:800 clamp(24px,4vw,32px)/1.05 Montserrat,Inter,sans-serif;letter-spacing:-.01em}
+.ip p{margin:0;color:#e5e5e5;max-width:62ch}.ip .btn{background:#fff;color:#1D3557;border-color:#fff;justify-self:start}
+.ipmark{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:11px;background:#E5E5E5;color:#1D3557;font:800 20px Montserrat,Inter,sans-serif}
+.credit{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);text-align:center}
 .scrim{display:none}
 main{padding:clamp(14px,2.5vw,28px);max-width:1240px;width:100%}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
@@ -140,7 +148,7 @@ table{font-size:13.5px}
 <body>
 <header class="top">
   <button class="menu" data-act="menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="logo">M</div><div class="brandname">MaliTrack</div>
+  <div class="logo">M</div><div class="brandname">MaliTrack<span class="by">by Innovista Prime</span></div>
   <span class="chip" id="hBiz"></span>
   <div class="lang"><button data-act="lang" data-l="en">EN</button><button data-act="lang" data-l="sw">SW</button></div>
   <div class="who"><span id="hName"></span><small id="hRole"></small></div>
@@ -152,9 +160,10 @@ table{font-size:13.5px}
 </div>
 <div class="modal" id="modal"><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="lock" id="lock"><form id="lockForm" class="lockbox"><div class="logo" style="width:48px;height:48px;font-size:24px">M</div><h2 style="margin:0">MaliTrack</h2><p id="lockMsg" class="mute" style="margin:0"></p><input id="lockPin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN"><button class="btn pri" id="lockBtn" style="width:100%"></button></form></div>
+<div class="lock" id="lock"><form id="lockForm" class="lockbox"><div class="logo" style="width:48px;height:48px;font-size:24px">M</div><h2 style="margin:0">MaliTrack</h2><span class="small mute" style="margin-top:-8px">by Innovista Prime</span><p id="lockMsg" class="mute" style="margin:0"></p><input id="lockPin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN"><button class="btn pri" id="lockBtn" style="width:100%"></button></form></div>
 <script>
 {
+const BRAND={name:'Innovista Prime',wa:'0692219480',waIntl:'255692219480'},VER='1.4.0';
 const L={
 nav_dash:['Dashibodi','Dashboard'],nav_summary:['Muhtasari wa Wakala','Agent summary'],nav_close:['Funga Hesabu (Kila Siku)','Daily closing'],
 nav_debts:['Daftari la Madeni','Debt ledger'],nav_history:['Historia ya Hesabu','Closing history'],nav_pos:['Mauzo Mapya (POS)','New sale (POS)'],
@@ -203,6 +212,11 @@ confClear:['Hii itafuta hesabu, madeni, miamala na kazi zote. Haiwezi kurudishwa
 loading:['Inapakia data…','Loading data…'],slow:['Data bado haijafika — huenda mtandao uko chini.','Data has not arrived yet — the connection may be down.'],
 saveErr:['Imeshindwa kuhifadhi','Could not save'],sampleNote:['Data ya mfano imepakiwa — unaweza kuifuta kwenye Wasifu Wangu.','Sample data loaded — delete it from My profile.'],
 need:['Jaza jina na kiasi.','Fill in name and amount.'],
+nav_about:['Kuhusu MaliTrack','About MaliTrack'],aboutTitle:['Kuhusu MaliTrack','About MaliTrack'],
+aboutApp:['MaliTrack ni mfumo wa hesabu za wakala wa miamala ya simu: kuweka, kutoa, vocha, vifurushi na float. Unafunga hesabu kila siku, unaweka daftari la madeni na unatoa ripoti.','MaliTrack is a bookkeeping system for mobile-money agents: deposits, withdrawals, airtime, bundles and float. Close the books daily, keep a debt ledger and produce reports.'],
+madeBy:['Imetengenezwa na','Made by'],ipText:['Innovista Prime inatengeneza mifumo ya kidijitali kama MaliTrack, na inatoa notisi, maazimio ya kazi (schemes of work) na maandalio ya somo kwa walimu.','Innovista Prime builds digital systems like MaliTrack and provides notes, schemes of work and lesson plans for teachers.'],
+ipHelp:['Unahitaji msaada, mafunzo au mfumo wako mwenyewe? Wasiliana nasi.','Need help, training or a system of your own? Get in touch.'],ipWa:['WhatsApp Innovista Prime','WhatsApp Innovista Prime'],
+version:['Toleo','Version'],rights:['Haki zote zimehifadhiwa','All rights reserved'],ipMsg:['Habari Innovista Prime, nahitaji msaada kuhusu MaliTrack Wakala.','Hello Innovista Prime, I need help with MaliTrack Wakala.'],
 install:['Sakinisha MaliTrack kama app kwenye simu hii — inafanya kazi hata bila intaneti.','Install MaliTrack as an app on this phone — it works offline too.'],installBtn:['Sakinisha app','Install app'],
 upd:['Toleo jipya la MaliTrack lipo.','A new version of MaliTrack is available.'],updBtn:['Sasisha sasa','Update now'],
 nav_report:['Ripoti','Reports'],repTitle:['Ripoti','Reports'],pToday:['Leo','Today'],pYday:['Jana','Yesterday'],pWeek:['Siku 7','Last 7 days'],pMonth:['Mwezi huu','This month'],pLMonth:['Mwezi uliopita','Last month'],
@@ -512,7 +526,7 @@ function repHTML(r){
     tr(['<b>'+t('totalR')+'</b>','','',`<b>${fm(r.comm)}</b>`,`<b>${fm(r.exp)}</b>`,`<b>${fm(r.diff)}</b>`])):`<p class="mute">${t('noData')}</p>`}
   <h3>${t('txByType')}</h3>${r.tx.length?tbl([t('txType'),t('count'),t('amount'),t('commS')],r.bt.filter(x=>x.n).map(x=>tr([t('ty_'+x.k),x.n,fm(x.v),fm(x.c)])),tr(['<b>'+t('totalR')+'</b>','<b>'+r.tx.length+'</b>','',`<b>${fm(r.txComm)}</b>`])):`<p class="mute">${t('noTx')}</p>`}
   ${r.bn.length?`<h3>${t('floatByNet')}</h3>`+tbl([t('net'),t('inF'),t('outF')],r.bn.map(x=>tr([esc(x.name),fm(x.in),fm(x.out)],['','pos','neg']))):''}
-  <h3>${t('openDebtsH')}</h3>${r.debts.length?tbl([t('name'),t('type'),t('bal')],r.debts.map(d=>tr([esc(d.name),d.type==='out'?t('iOwe'):t('owedMe'),fm(num(d.amount)-num(d.paid))])),tr(['<b>'+t('owedMe')+'</b>','',`<b>${fm(r.dt.in)}</b>`])+tr(['<b>'+t('iOwe')+'</b>','',`<b>${fm(r.dt.out)}</b>`])):`<p class="mute">${t('noDebts')}</p>`}`;
+  <h3>${t('openDebtsH')}</h3>${r.debts.length?tbl([t('name'),t('type'),t('bal')],r.debts.map(d=>tr([esc(d.name),d.type==='out'?t('iOwe'):t('owedMe'),fm(num(d.amount)-num(d.paid))])),tr(['<b>'+t('owedMe')+'</b>','',`<b>${fm(r.dt.in)}</b>`])+tr(['<b>'+t('iOwe')+'</b>','',`<b>${fm(r.dt.out)}</b>`])):`<p class="mute">${t('noDebts')}</p>`}<p class="credit">MaliTrack v${VER} · ${t('madeBy')} ${BRAND.name} · WhatsApp ${BRAND.wa}</p>`;
 }
 const REP_CSS=`:root{--fill:#0f6b5c;--brand:#0f6b5c;--green:#1b8f4c;--red:#cf3434;--amber:#e6a118;--orange:#de7a14;--ink:#13201b}
 body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#13201b;margin:0 auto;padding:20px;max-width:960px;background:#fff}
@@ -520,7 +534,7 @@ body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#13201b;m
 .mute{color:#5d6c66}.small{font-size:13px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:10px}
 .card{border:1px solid #e2e8e5;border-left:4px solid var(--c);border-radius:10px;padding:10px 12px}.card .k{font-size:12px;color:#5d6c66}.card .v{font-size:19px;font-weight:700}.card .s{font-size:12px;color:#5d6c66}
 h3{font-size:16px;margin:20px 0 6px}table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;color:#5d6c66;text-align:left;padding:7px;border-bottom:1px solid #cfd8d4;background:#f2f5f4}
-td{padding:7px;border-bottom:1px solid #e2e8e5}.n{text-align:right;white-space:nowrap}.pos{color:#1b8f4c}.neg{color:#cf3434}tfoot td{border-top:2px solid #13201b}.scroll{overflow-x:auto}`;
+td{padding:7px;border-bottom:1px solid #e2e8e5}.n{text-align:right;white-space:nowrap}.pos{color:#1b8f4c}.neg{color:#cf3434}tfoot td{border-top:2px solid #13201b}.scroll{overflow-x:auto}.credit{margin-top:22px;padding-top:10px;border-top:1px solid #e2e8e5;font-size:12px;color:#5d6c66;text-align:center}`;
 const repName=r=>'MaliTrack-ripoti-'+r.a+'_'+r.b;
 const repDoc=r=>`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(repName(r))}</title><style>${REP_CSS}</style></head><body>${repHTML(r)}</body></html>`;
 function repText(r){
@@ -528,11 +542,11 @@ function repText(r){
   if(r.cs.length)o.push(`${t('endCap')}: ${fm(r.end)}`,`${t('growthP')}: ${fs(r.growth)}`,`${t('mComm')}: ${fm(r.comm)}`,`${t('mExp')}: ${fm(r.exp)}`,`${t('mNet')}: ${fm(r.comm-r.exp)}`,`${t('mDiff')}: ${fm(r.diff)} (${diffLabel(r.diff)})`,'');
   o.push(`${t('txCount')}: ${r.tx.length} (${fm(r.txVal)})`);r.bt.filter(x=>x.n).forEach(x=>o.push(`• ${t('ty_'+x.k)}: ${x.n} · ${fm(x.v)}`));
   if(r.txComm)o.push(`${t('commEarned')}: ${fm(r.txComm)}`);
-  o.push('',`${t('owedMe')}: ${fm(r.dt.in)}`,`${t('iOwe')}: ${fm(r.dt.out)}`);return o.join('\n');
+  o.push('',`${t('owedMe')}: ${fm(r.dt.in)}`,`${t('iOwe')}: ${fm(r.dt.out)}`,'',`_MaliTrack · ${BRAND.name}_`);return o.join('\n');
 }
 function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{let x=v??'';if(typeof x==='string'&&/^[=+\-@\t\r]/.test(x))x="'"+x;x=String(x);return /[",\n\r;]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(',')).join('\r\n')}
 function repCSV(r){
-  const m=meta(),acc=x=>x.type==='move'?accName(x.from)+' -> '+accName(x.to):accName(x.net),rows=[['MaliTrack',m.biz],[t('repFor'),r.a,r.b],[]];
+  const m=meta(),acc=x=>x.type==='move'?accName(x.from)+' -> '+accName(x.to):accName(x.net),rows=[['MaliTrack',m.biz],[t('madeBy'),BRAND.name,'WhatsApp '+BRAND.wa],[t('repFor'),r.a,r.b],[]];
   rows.push([t('closingsH')],[t('date'),t('cap'),t('change'),t('comm'),t('mExp'),t('diff')]);r.cs.forEach(x=>rows.push([x.c.date,x.mtaji,x.change,num(x.c.comm),num(x.c.exp),x.diff]));
   rows.push([t('totalR'),'','',r.comm,r.exp,r.diff],[],[t('txByType')],[t('txType'),t('count'),t('amount'),t('commS')]);r.bt.filter(x=>x.n).forEach(x=>rows.push([t('ty_'+x.k),x.n,x.v,x.c]));
   rows.push([],[t('floatByNet')],[t('net'),t('inF'),t('outF')]);r.bn.forEach(x=>rows.push([x.name,x.in,x.out]));
@@ -571,12 +585,12 @@ function closeText(c){
   m.nets.forEach(n=>o.push(`${n.name}: ${fm((c.floats||{})[n.id])}`));
   o.push(`${t('cash')}: ${fm(c.cash)}`,`${t('owedMe')}: ${fm(c.owedToMe)}`,`${t('iOwe')}: ${fm(c.iOwe)}`,'',`*${t('cap')}: ${fm(r.mtaji)}*`,`${t('comm')}: ${fm(c.comm)}`,`${t('exp')}: ${fm(c.exp)}`);
   if(r.prev)o.push(`${t('expected')}: ${fm(r.expected)}`,`*${t('diff')}: ${fm(r.diff)}* (${diffLabel(r.diff)})`);
-  if(c.note)o.push(`${t('note')}: ${c.note}`);return o.join('\n');
+  if(c.note)o.push(`${t('note')}: ${c.note}`);o.push('',`_MaliTrack · ${BRAND.name}_`);return o.join('\n');
 }
 const lastBk=()=>{try{return localStorage.getItem('mt_lastbk')||''}catch(e){return''}};
 const needBk=()=>{if(!Object.keys(S.closings).length&&!Object.keys(S.tx).length)return false;const l=lastBk();return !l||l<addDays(today(),-7)};
 function backup(){
-  dl('MaliTrack-nakala-'+today()+'.json',JSON.stringify({app:'MaliTrack',v:1,exportedAt:new Date().toISOString(),data:{meta:S.meta,closings:S.closings,debts:S.debts,tx:S.tx}}),'application/json');
+  dl('MaliTrack-nakala-'+today()+'.json',JSON.stringify({app:'MaliTrack',v:1,by:BRAND.name,exportedAt:new Date().toISOString(),data:{meta:S.meta,closings:S.closings,debts:S.debts,tx:S.tx}}),'application/json');
   try{localStorage.setItem('mt_lastbk',today())}catch(e){}toast(t('bkDone'));render();
 }
 function restore(file){
@@ -601,12 +615,20 @@ const hasPin=()=>{try{return !!localStorage.getItem('mt_pin')}catch(e){return fa
 async function hashPin(p){try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('malitrack:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h=5381;for(const ch of 'malitrack:'+p)h=((h*33)^ch.charCodeAt(0))>>>0;return 'd'+h}
 function lockApp(){$('lockMsg').textContent=t('enterPin');$('lockBtn').textContent=t('unlock');$('lock').classList.add('on');closeModal();setTimeout(()=>$('lockPin').focus(),50)}
-const VIEWS={dash:vDash,summary:vSummary,close:vClose,debts:vDebts,history:vHistory,tx:vTx,txs:vTxs,bal:vBal,report:vReport,tasks:vTasks,me:vMe};
-const NAV=[['dash','nav_dash'],['summary','nav_summary'],['close','nav_close'],['debts','nav_debts'],['history','nav_history'],['report','nav_report'],0,['tx','nav_tx'],['txs','nav_txs'],['bal','nav_bal'],['tasks','nav_tasks'],['me','nav_me']];
+function vAbout(){
+  return `<div class="vh"><h1>${t('aboutTitle')}</h1></div>
+  <div class="panel"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="logo" style="width:44px;height:44px;font-size:22px">M</div><div><b style="font-size:18px">MaliTrack Wakala</b><div class="small mute">${t('version')} ${VER}</div></div></div><p style="margin:0">${t('aboutApp')}</p></div>
+  <div class="ip"><div class="small" style="color:#e5e5e5">${t('madeBy')}</div><div style="display:flex;gap:12px;align-items:center"><span class="ipmark">IP</span><span class="wm">${BRAND.name}</span></div>
+  <p>${t('ipText')}</p><p>${t('ipHelp')}</p><p><b>WhatsApp:</b> ${BRAND.wa}</p>
+  <button class="btn" data-act="ipWa">${t('ipWa')}</button></div>
+  <p class="credit">© ${new Date().getFullYear()} ${BRAND.name} · ${t('rights')}</p>`;
+}
+const VIEWS={dash:vDash,summary:vSummary,close:vClose,debts:vDebts,history:vHistory,tx:vTx,txs:vTxs,bal:vBal,report:vReport,tasks:vTasks,me:vMe,about:vAbout};
+const NAV=[['dash','nav_dash'],['summary','nav_summary'],['close','nav_close'],['debts','nav_debts'],['history','nav_history'],['report','nav_report'],0,['tx','nav_tx'],['txs','nav_txs'],['bal','nav_bal'],['tasks','nav_tasks'],['me','nav_me'],['about','nav_about']];
 const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'summary'};
 function render(){
   const v=cur(),m=meta();document.documentElement.lang=lang;
-  $('side').innerHTML=NAV.map(n=>n?`<a href="#${n[0]}" class="${n[0]===v?'on':''}">${t(n[1])}</a>`:'<hr>').join('')+(hasPin()?`<a href="#" data-act="lockNow">${t('lockNow')}</a>`:'')+'<div class="ver">MaliTrack v1.3.0</div>';
+  $('side').innerHTML=NAV.map(n=>n?`<a href="#${n[0]}" class="${n[0]===v?'on':''}">${t(n[1])}</a>`:'<hr>').join('')+(hasPin()?`<a href="#" data-act="lockNow">${t('lockNow')}</a>`:'')+`<div class="ver">MaliTrack v${VER}<br>${t('madeBy')} <a href="#about">${BRAND.name}</a></div>`;
   $('hBiz').textContent=m.biz;$('hName').textContent=m.owner;$('hRole').textContent=m.role;
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   $('view').innerHTML=(note?`<div class="note">${esc(note)}</div>`:'')+(mode==='loading'?`<div class="panel empty mute">${t('loading')}</div>`:VIEWS[v]());
@@ -665,6 +687,7 @@ document.addEventListener('click',e=>{
   case'delDebt':confirmBox(t('confDel'),()=>{del('debts',id);toast(t('deleted'))});break;
   case'waClose':{const c=S.closings[id];if(c)wa(closeText(c));break}
   case'backup':backup();break;
+  case'ipWa':{const u='https://wa.me/'+BRAND.waIntl+'?text='+encodeURIComponent(t('ipMsg'));if(CAP||!window.open(u,'_blank'))location.href=u;break}
   case'install':if(bip){bip.prompt();bip.userChoice.finally(()=>{bip=null;render()})}break;
   case'swUpd':if(swWait){swWait.postMessage('skip');swWait=null}break;
   case'lockNow':lockApp();break;
